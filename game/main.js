@@ -144,7 +144,10 @@
 
   // ---------- vòng lặp
   const canvas = $('c');
-  GFX.init(canvas);
+  const NOSCENE = /[?&]noscene\b/.test(location.search); // chỉ dùng khi quét giao diện
+  if (!NOSCENE) GFX.init(canvas); else GFX.render = GFX.snapCam = () => {}, GFX.project = () => ({ x: 0, y: 0 });
+  if (NOSCENE && /screen=end/.test(location.search)) setTimeout(() => { $('title').hidden = true; $('end').hidden = false; }, 50);
+  if (NOSCENE && /screen=pause/.test(location.search)) setTimeout(() => { $('title').hidden = true; $('pause').hidden = false; }, 50);
   refreshTitle(); syncMute();
   let acc = 0, last = performance.now();
   function frame(now) {
