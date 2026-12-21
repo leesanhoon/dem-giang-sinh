@@ -217,6 +217,25 @@ function wallCase(W) {
   return R;
 }
 
+function gapCase(W) {
+  // khe giữa rương đồ chơi và tủ ngăn kéo (Hoon kẹt ở đây): giữ C phải chui được gầm tủ đi tiếp, và quay lại được
+  const R = makeRunner(W), S = R.S, L = W.LEVEL;
+  S.phase = 'play'; S.revealDone = true; S.nc.state = 'dormant';
+  for (const face of [1, -1]) {
+    S.P.x = 32.7; S.P.y = L.U; S.P.vx = S.P.vy = 0; S.P.ground = true; S.P.crouch = false; S.P.face = face;
+    R.run(30, {});
+    R.until(() => S.P.x > 38.6, () => { S.nc.state = 'dormant'; return { right: true, crouch: true }; }, 60 * 10, 'chui gầm tủ từ khe (face ' + face + ')');
+  }
+  // tìm mọi khe hẹp khác trên sàn: đứng lọt được thì phải cúi được
+  const floors = [[0, 43, L.U], [60, 178, 0]];
+  for (const [a, b, fl] of floors) for (let x = a; x < b; x += 0.1) {
+    S.P.x = x; S.P.y = fl; S.P.crouch = false; S.P.ground = true; S.P.vx = S.P.vy = 0; S.P.face = 1; S.P.push = null; S.P.mantle = null;
+    if (W.SIM.boxHits(x, fl, C.PH, W.SIM.solidsFor(S, null))) continue;
+    R.tick({ crouch: true });
+    assert(S.P.crouch, 'đứng được mà không cúi được ở x=' + x.toFixed(1));
+  }
+  return R;
+}
 function depthCase(W) {
   // W/S: đi vào trong / ra ngoài trong dải sâu, quay người theo hướng; không vượt dải, không đổi x
   const R = makeRunner(W), S = R.S, L = W.LEVEL;
@@ -247,6 +266,7 @@ function main() {
   W = load(); C = W.CFG; const n = noiseCase(W); console.log('— kéo hộp trên gạch làm lính nghe:', n.heard ? 'OK' : 'KHÔNG'); assert(n.heard, 'tiếng kéo');
   W = load(); C = W.CFG; stairsCase(W); console.log('— lên/xuống cầu thang không bị bay: OK');
   W = load(); C = W.CFG; wallCase(W); console.log('— không lọt vào trong vật rắn: OK');
+  W = load(); C = W.CFG; gapCase(W); console.log('— khe rương/tủ: cúi chui gầm được, không còn chỗ đứng mà không cúi được: OK');
   W = load(); C = W.CFG; depthCase(W); console.log('— W/S vào trong/ra ngoài, quay người, không vượt dải: OK');
   if (!VERB) console.log(R.log.join('\n'));
   console.log('ALL PASS');

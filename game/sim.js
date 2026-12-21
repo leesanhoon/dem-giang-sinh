@@ -97,9 +97,15 @@
     const wantCrouch = !!inp.crouch;
     if (wantCrouch && !P.crouch) {
       // nằm xuống thì người dài ra: đẩy nhẹ ra khỏi tường nếu cần, không lọt vào trong vật
+      // khe hẹp (vd giữa rương và tủ): dịch tới 0.7 về phía còn chỗ, miễn đường dịch không xuyên vật
       let ok = false;
-      for (const d of [0, 0.1, -0.1, 0.2, -0.2]) {
-        if (!boxHits(P.x + d, P.y, C.PH_CROUCH, solidsAll, C.HW_CROUCH)) { P.x += d; ok = true; break; }
+      const ds = [0];
+      for (let d = 0.05; d <= 0.7 + 1e-9; d += 0.05) ds.push(+d.toFixed(2) * P.face, -(+d.toFixed(2)) * P.face);
+      for (const d of ds) {
+        if (boxHits(P.x + d, P.y, C.PH_CROUCH, solidsAll, C.HW_CROUCH)) continue;
+        let clear = true;
+        for (let t = 0; t <= 1; t += 0.1) if (boxHits(P.x + d * t, P.y, C.PH_CROUCH, solidsAll, C.HW)) { clear = false; break; }
+        if (clear) { P.x += d; ok = true; break; }
       }
       if (ok) P.crouch = true;
     }
@@ -547,5 +553,5 @@
     S.snap = snapshot(S);
   }
 
-  window.SIM = { newState, step, start, restore, canSee, roomAt, height, halfW, snapshot };
+  window.SIM = { newState, step, start, restore, canSee, roomAt, height, halfW, snapshot, boxHits, solidsFor };
 })();
