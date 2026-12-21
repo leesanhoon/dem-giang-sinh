@@ -5,7 +5,7 @@
   const SAVE = 'dgs_save_v1';
   let S = SIM.newState();
   const keys = {};
-  let paused = false, started = false;
+  let paused = false, started = false, frozen = false;
   const game = { fast: false };
   window.game = game;
 
@@ -152,6 +152,7 @@
   let acc = 0, last = performance.now();
   function frame(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (frozen) { requestAnimationFrame(frame); return; }
     if (started && !paused) {
       acc += dt;
       let n = 0;
@@ -176,6 +177,7 @@
   // ---------- móc cho bot kiểm thử
   game.state = () => S;
   game.start = (cont) => begin(cont);
+  game.freeze = (f) => { frozen = !!f; }; // chỉ dùng cho công cụ chụp dáng
   game.teleport = (x, y, z) => { S.P.x = x; S.P.y = y; S.P.z = z || 0; S.P.vx = S.P.vy = 0; S.P.ground = true; GFX.snapCam(S); };
   game.keys = keys;
   game.pause = setPause;

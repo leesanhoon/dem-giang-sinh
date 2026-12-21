@@ -15,7 +15,7 @@
     ],
     see: { stairs: 7, foyer: 7, kitchen: 9 },
     tile: [64, 100], // sàn gạch bếp: kéo đồ kêu to
-    tree: { cx: 166, z: -0.6, top: 8.8, star: { x0: 165.3, x1: 167.1, y: 8.9, cy: 9.15 }, zone: [158.6, 172] },
+    tree: { cx: 166, z: -1.8, top: 8.8, star: { x0: 165.3, x1: 167.1, y: 8.9, cy: 9.15 }, zone: [158.6, 172] },
     gate: { x0: 96.8, x1: 97.2, h: 3.0 },
     start: { x: 15.2, y: U, z: 0.3 },
   };
@@ -55,6 +55,8 @@
   S(70, 2.65, 79, 2.85, 'table');
   S(79.3, 1.55, 81.1, 1.75, 'chair');
   S(67.9, 1.55, 69.7, 1.75, 'chair');
+  S(80.93, 1.75, 81.11, 4.3, 'chairBack');
+  S(67.89, 1.75, 68.07, 4.3, 'chairBack');
   L.hides.push({ x0: 70.3, x1: 78.7, crouch: true, name: 'table' });
   L.pushables.push({ id: 'tin', x: 89.4, y: 0, w: 1.6, h: 1.3, kind: 'tin', home: 89.4 });
   L.hides.push({ x0: 91.6, x1: 94.0, crouch: true, front: true, name: 'bin' });
@@ -65,7 +67,6 @@
   S(104, 0.7, 116, 1.5, 'sofa');
   S(103.4, 0.7, 104.6, 1.85, 'sofaArm');
   S(115.4, 0.7, 116.6, 1.85, 'sofaArm');
-  O(104.6, 115.4, 2.7, 'sofaBack');
   L.hides.push({ x0: 103.6, x1: 116.4, crouch: true, name: 'sofa' });
   L.buttons.push({ id: 'lights', x: 119.6, y: 0 });
   S(124, 1.42, 132, 1.6, 'coffee');
@@ -75,9 +76,11 @@
   L.hides.push({ x0: 146.2, x1: 149.2, crouch: true, front: true, name: 'ottoman' });
   L.pushables.push({ id: 'gift', x: 152.8, y: 0, w: 1.6, h: 1.5, kind: 'gift', home: 152.8 });
   S(163, 0, 169, 0.9, 'stand');
+  // cành so le trái/phải: hai cành liền nhau không chồng lên nhau theo chiều ngang
+  // (nếu chồng, đầu Bông đứng ở cành dưới sẽ xuyên qua cành trên)
   L.branches = [
-    [160.4, 165.5, 3.0], [164.0, 170.4, 4.05], [161.8, 166.6, 5.1],
-    [165.2, 169.2, 6.15], [163.8, 167.6, 7.2],
+    [160.4, 165.0, 3.0], [165.4, 170.4, 4.05], [161.6, 165.0, 5.1],
+    [165.4, 169.2, 6.15], [163.0, 165.0, 7.2],
   ];
   L.branches.forEach(([a, b, y], i) => O(a, b, y, 'branch' + i));
 
@@ -86,7 +89,7 @@
     { x: 6.0, y: U + 0.1, color: 0xd8304a },
     { x: 35.6, y: U + 4.5, color: 0x3a9ad8 },
     { x: 74.5, y: 2.85, color: 0xe8b020 },
-    { x: 110, y: 2.7, color: 0x2fb06a },
+    { x: 110, y: 1.5, color: 0x2fb06a }, // trên đệm sofa
     { x: 128, y: 1.6, color: 0xb44ad8 },
   ];
 

@@ -127,15 +127,18 @@ function fullRun(W) {
   R.walkTo(162.4); assert(S.tree, 'bắt đầu đoạn cây');
   // người thật chậm hơn bot: nghỉ 0.8s mỗi cành; khi lính sắp lay (warn) thì cúi bám
   const safe = (n) => { for (let i = 0; i < n; i++) R.tick(S.nc.warn || (S.nc.state === 'shake' && S.nc.shakeT > C.SHAKE.every - C.SHAKE.warn - 0.6) ? { crouch: true } : {}); };
-  const climb = [162.4, 164.6, 165.0, 165.6, 166.0];
-  for (const cx of climb) {
+  // cành so le: đứng mép cành, nhảy chéo sang cành kế bên
+  const climb = [[164.7, 1, 4.05], [165.7, -1, 5.1], [164.7, 1, 6.15], [165.7, -1, 7.2]];
+  R.walkTo(162.4, { max: 300 }); R.jump(0); assert(Math.abs(S.P.y - 3.0) < 0.01, 'lên cành 0 y=' + S.P.y);
+  for (const [cx, dir, ty] of climb) {
     R.walkTo(cx, { max: 300 }); safe(48);
     R.until(() => !(S.nc.state === 'shake' && S.nc.shakeT > C.SHAKE.every - C.SHAKE.warn - 0.6) && !S.nc.warn, () => (S.nc.warn ? { crouch: true } : {}), 400, 'chờ lượt');
-    R.jump(0);
+    R.jump(dir);
+    assert(Math.abs(S.P.y - ty) < 0.01, 'lên cành y=' + ty + ' thực tế ' + S.P.y.toFixed(2) + ' x=' + S.P.x.toFixed(2));
   }
   assert(R.log.some((l) => /grip/.test(l)), 'đã phải bám khi cây bị lay');
-  R.walkTo(166.2);
-  R.tick({ jump: true }); R.run(40, { jump: true });
+  R.walkTo(164.8); safe(30);
+  R.tick({ jump: true, right: true }); R.run(40, { jump: true, right: true });
   assert(S.phase === 'end', 'tới ngôi sao, phase=' + S.phase + ' y=' + S.P.y);
   return R;
 }
@@ -179,6 +182,40 @@ function noiseCase(W) {
   return { R, heard };
 }
 
+// đi xuống/lên cầu thang: phải bám từng bậc, không lần nào bị bay; đi xuyên đồ vật không được
+function stairsCase(W) {
+  const R = makeRunner(W), S = R.S, U = W.LEVEL.U;
+  S.P.x = 41.5; S.P.y = U; R.run(2, {});
+  R.until(() => !S.cine && S.revealDone, {}, 900, 'cine');
+  let air = 0;
+  R.until(() => S.P.x > 61, () => { if (!S.P.ground) air++; return { right: true }; }, 60 * 20, 'xuống thang');
+  assert(air === 0, 'xuống thang bị bay ' + air + ' khung');
+  air = 0;
+  R.until(() => S.P.x < 43.5, () => { if (!S.P.ground) air++; return { left: true }; }, 60 * 20, 'lên thang');
+  assert(air === 0, 'lên thang bị bay ' + air + ' khung');
+  assert(Math.abs(S.P.y - U) < 0.01, 'lên tới tầng trên y=' + S.P.y);
+  // chạy + cúi xuống thang cũng không bay
+  air = 0;
+  R.until(() => S.P.x > 61, () => { if (!S.P.ground) air++; return { right: true, run: true }; }, 60 * 20, 'chạy xuống');
+  assert(air === 0, 'chạy xuống thang bị bay ' + air);
+  return R;
+}
+function wallCase(W) {
+  // đi/chạy/cúi vào mọi vật rắn: không được lọt vào trong
+  const R = makeRunner(W), S = R.S, L = W.LEVEL;
+  const inside = () => { const hw = W.SIM.halfW(S.P) - 0.02, h = W.SIM.height(S.P) - 0.02; return L.solids.some((s) => !/slab/.test(s.tag) && S.P.x + hw > s.x0 && S.P.x - hw < s.x1 && S.P.y + h > s.y0 + 0.02 && S.P.y + 0.02 < s.y1); };
+  const spots = [[17, 0], [25, 0], [5, 1], [35, 1], [66, 0], [85, 0], [74, 1], [118, 0], [110, 1], [127, 1], [150, 0]];
+  for (const [x, cr] of spots) {
+    const inps = cr ? [{ left: true, crouch: true }, { right: true, crouch: true }] : [{ right: true }, { left: true }, { right: true, run: true }, { left: true, crouch: true }, { right: true, crouch: true }];
+    for (const inp of inps) {
+      S.P.x = x; S.P.y = x < 44 ? L.U : 0; S.P.vx = S.P.vy = 0; S.P.ground = true; S.P.crouch = !!cr; S.phase = 'play'; S.nc.state = 'dormant';
+      assert(!inside(), 'điểm thả nằm trong vật x=' + x);
+      for (let i = 0; i < 240; i++) { R.tick(inp); S.nc.state = 'dormant'; assert(!inside(), 'lọt vào vật ở x=' + S.P.x.toFixed(2) + ' y=' + S.P.y.toFixed(2) + ' ' + JSON.stringify(inp)); }
+    }
+  }
+  return R;
+}
+
 function main() {
   let W = load(); C = W.CFG;
   console.log('— đường chuẩn');
@@ -188,6 +225,8 @@ function main() {
   W = load(); C = W.CFG; const R2 = caughtCase(W); console.log('  bị bắt + hồi sinh: OK', R2.log.filter((l) => /caught|respawn/.test(l)).join(' | '));
   W = load(); C = W.CFG; hideCase(W); console.log('— nấp gầm bàn 40s: OK');
   W = load(); C = W.CFG; const n = noiseCase(W); console.log('— kéo hộp trên gạch làm lính nghe:', n.heard ? 'OK' : 'KHÔNG'); assert(n.heard, 'tiếng kéo');
+  W = load(); C = W.CFG; stairsCase(W); console.log('— lên/xuống cầu thang không bị bay: OK');
+  W = load(); C = W.CFG; wallCase(W); console.log('— không lọt vào trong vật rắn: OK');
   if (!VERB) console.log(R.log.join('\n'));
   console.log('ALL PASS');
 }

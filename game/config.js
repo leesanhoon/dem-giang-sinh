@@ -7,11 +7,10 @@ window.CFG = {
   GRAB: 0.56, // bám mép khi mép cao hơn chân tối đa chừng này lúc đang bay (tổng ≈ 1.9 từ đất)
   STEP: 0.66, // tự bước lên bậc thấp
   MANTLE_T: 0.46,
-  PH: 1.1, PH_CROUCH: 0.62, HW: 0.24,
-  BAND: [-2.0, 1.9], ZSPEED: 2.6,
+  PH: 1.1, PH_CROUCH: 0.62, HW: 0.24, HW_CROUCH: 0.58, // bò: người nằm dài ra nên rộng hơn
   NC: {
-    z: -1.7, patrol: 1.7, investigate: 2.6, chase: 4.5, tree: 4.4,
-    patrolX: [66.5, 86], guardX: 137, minX: 60.8, maxX: 176,
+    z: -2.0, halfZ: 1.0, patrol: 1.7, investigate: 2.6, chase: 4.5, tree: 4.4,
+    patrolX: [66.5, 86], guardX: 137, minX: 61.0, maxX: 176, kitchenMaxX: 95.6, livingMinX: 101, treeMaxX: 160.4,
     reachY: 4.6, catchDx: 1.35, treeReach: 2.3,
     seeOn: 15, near: 2.3,
     meterRate: 1.25, meterDecay: 0.45, curious: 0.35,

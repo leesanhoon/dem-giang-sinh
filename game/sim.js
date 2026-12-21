@@ -41,13 +41,16 @@
     return out;
   }
   function height(P) { return P.crouch ? C.PH_CROUCH : C.PH; }
+  function halfW(P) { return P.crouch ? C.HW_CROUCH : C.HW; }
   function boxHits(x, y, h, solids, hw) {
     hw = hw || C.HW;
     for (const s of solids) if (x - hw < s.x1 - EPS && x + hw > s.x0 + EPS && y < s.y1 - EPS && y + h > s.y0 + EPS) return s;
     return null;
   }
   function supportAt(S, x, y, solids) {
-    for (const s of solids) if (x - C.HW < s.x1 - 0.02 && x + C.HW > s.x0 + 0.02 && Math.abs(s.y1 - y) < 0.04) return { y: s.y1, tag: s.tag };
+    // cùng bề ngang + biên EPS với boxHits: hễ thân còn chạm mặt này thì còn đứng được
+    const hw = halfW(S.P);
+    for (const s of solids) if (x - hw < s.x1 - EPS && x + hw > s.x0 + EPS && Math.abs(s.y1 - y) < 0.04) return { y: s.y1, tag: s.tag };
     for (const o of L.oneway) {
       if (S.P.dropY !== null && Math.abs(o.y - S.P.dropY) < 0.01) continue;
       if (x > o.x0 - 0.05 && x < o.x1 + 0.05 && Math.abs(o.y - y) < 0.04) return { y: o.y, tag: o.tag, oneway: true };
@@ -92,7 +95,14 @@
     const solidsAll = solidsFor(S, P.push ? P.push.id : null);
     // cúi
     const wantCrouch = !!inp.crouch;
-    if (wantCrouch && !P.crouch) P.crouch = true;
+    if (wantCrouch && !P.crouch) {
+      // nằm xuống thì người dài ra: đẩy nhẹ ra khỏi tường nếu cần, không lọt vào trong vật
+      let ok = false;
+      for (const d of [0, 0.1, -0.1, 0.2, -0.2]) {
+        if (!boxHits(P.x + d, P.y, C.PH_CROUCH, solidsAll, C.HW_CROUCH)) { P.x += d; ok = true; break; }
+      }
+      if (ok) P.crouch = true;
+    }
     else if (!wantCrouch && P.crouch) {
       if (!boxHits(P.x, P.y, C.PH, solidsAll)) P.crouch = false;
     }
@@ -117,12 +127,8 @@
     P.vx += Math.max(-acc * dt, Math.min(acc * dt, target - P.vx));
     if (ax !== 0 && !P.push) P.face = ax;
 
-    // chiều sâu
-    const r = roomAt(P.x, P.y);
-    const band = (r.id === 'stairs' || r.id === 'hall' || r.id === 'foyer') ? [-0.4, 0.7] : C.BAND;
-    const az = (inp.down ? 1 : 0) - (inp.up ? 1 : 0);
-    P.z = Math.max(band[0], Math.min(band[1], P.z + az * C.ZSPEED * dt));
-    if (P.z < band[0]) P.z = band[0];
+    // Bông luôn đi trên một làn (z = 0): va chạm chỉ tính trái/phải + trên/dưới nên hình phải khớp làn này
+    P.z = 0;
 
     // nhảy
     if (inp.jumpPressed && P.ground && !P.push) {
@@ -159,16 +165,16 @@
       } else P.vx = 0;
     } else {
       let nx = P.x + dx;
-      const h = height(P);
-      const hit = boxHits(nx, P.y, h, solidsAll);
+      const h = height(P), hw = halfW(P);
+      const hit = boxHits(nx, P.y, h, solidsAll, hw);
       if (hit) {
         const stepH = hit.y1 - P.y;
-        if (P.ground && stepH > 0 && stepH <= C.STEP && !boxHits(nx, hit.y1 + 0.001, h, solidsAll)) {
+        if (P.ground && stepH > 0 && stepH <= C.STEP && !boxHits(nx, hit.y1 + 0.001, h, solidsAll, hw)) {
           P.y = hit.y1; P.x = nx;
         } else {
           // bám mép khi đang bay
           if (!P.ground && tryMantleSolid(S, hit, dx > 0 ? 1 : -1, solidsAll)) return;
-          P.x = dx > 0 ? hit.x0 - C.HW - EPS : hit.x1 + C.HW + EPS; P.vx = 0;
+          P.x = dx > 0 ? hit.x0 - hw - EPS : hit.x1 + hw + EPS; P.vx = 0;
           P.blocked = hit;
         }
       } else P.x = nx;
@@ -181,14 +187,14 @@
       if (P.vy < -22) P.vy = -22;
       const ny = P.y + P.vy * dt;
       if (P.vy > 0) {
-        const hit = boxHits(P.x, ny, h, solidsAll);
+        const hit = boxHits(P.x, ny, h, solidsAll, halfW(P));
         if (hit) { P.y = hit.y0 - h - EPS; P.vy = 0; }
         else P.y = ny;
         P.peakY = Math.max(P.peakY, P.y);
       } else {
         let land = null;
         for (const s of solidsAll) {
-          if (P.x - C.HW < s.x1 - EPS && P.x + C.HW > s.x0 + EPS && P.y >= s.y1 - 0.02 && ny < s.y1) if (!land || s.y1 > land.y) land = { y: s.y1, tag: s.tag };
+          if (P.x - halfW(P) < s.x1 - EPS && P.x + halfW(P) > s.x0 + EPS && P.y >= s.y1 - 0.02 && ny < s.y1) if (!land || s.y1 > land.y) land = { y: s.y1, tag: s.tag };
         }
         for (const o of L.oneway) {
           if (P.dropY !== null && Math.abs(o.y - P.dropY) < 0.01) continue;
@@ -213,7 +219,15 @@
         }
       }
     } else {
-      const sup = supportAt(S, P.x, P.y, solidsAll);
+      let sup = supportAt(S, P.x, P.y, solidsAll);
+      if (!sup && !P.push) {
+        // bước xuống bậc thấp: dính xuống mặt ngay dưới thay vì bay
+        let best = null;
+        for (const s of solidsAll) {
+          if (P.x - halfW(P) < s.x1 - EPS && P.x + halfW(P) > s.x0 + EPS && s.y1 < P.y && P.y - s.y1 <= C.STEP + 0.01) if (!best || s.y1 > best.y1) best = s;
+        }
+        if (best && !boxHits(P.x, best.y1 + 0.001, h, solidsAll, halfW(P))) { P.y = best.y1; sup = { y: best.y1, tag: best.tag }; P.stepDown = 0.12; }
+      }
       if (!sup) { P.ground = false; P.vy = 0; P.peakY = P.y; }
       else { P.y = sup.y; P.onTag = sup.tag; }
     }
@@ -246,6 +260,8 @@
   function tryMantleSolid(S, s, dir, solids) {
     const P = S.P;
     const top = s.y1;
+    // chỉ bám mép của vật ở phía trước mặt
+    if (dir > 0 ? s.x0 < P.x - 0.01 : s.x1 > P.x + 0.01) return false;
     if (top - P.y > C.GRAB || top - P.y < -0.02) return false;
     const nx = dir > 0 ? s.x0 + C.HW + 0.06 : s.x1 - C.HW - 0.06;
     if (dir > 0 && nx > s.x1 - 0.02 && s.x1 - s.x0 < 2 * C.HW) { /* vật mảnh (cổng): đứng chính giữa */ }
@@ -288,7 +304,7 @@
 
   function moveNC(S, tx, speed, dt) {
     const N = S.nc;
-    const lim = N.zone === 'kitchen' ? [C.NC.minX, 96.2] : [101, S.tree ? 171 : 158.4];
+    const lim = N.zone === 'kitchen' ? [C.NC.minX, C.NC.kitchenMaxX] : [C.NC.livingMinX, S.tree ? C.NC.treeMaxX : 158.4];
     tx = Math.max(lim[0], Math.min(lim[1], tx));
     const d = tx - N.x;
     if (Math.abs(d) < 0.05) return true;
@@ -383,7 +399,7 @@
     const base = 159.2;
     if (N.state === 'tree') {
       // người chơi rơi xuống đất: đuổi theo
-      const tx = P.y < 1.6 ? P.x - Math.sign(P.x - N.x) * 0.6 : base;
+      const tx = P.y < 1.6 ? Math.min(P.x - Math.sign(P.x - N.x) * 0.6, C.NC.treeMaxX) : base;
       const arrived = moveNC(S, tx, P.y < 1.6 ? C.NC.chase : C.NC.tree, dt);
       if (Math.floor(S.t * 2.5) !== Math.floor((S.t - dt) * 2.5)) { N.jaw = 1; ev(S, 'clack'); }
       if (arrived && P.y >= 1.6) { N.state = 'shake'; N.shakeT = -C.SHAKE.firstDelay; }
@@ -405,7 +421,7 @@
     const dx = P.x - N.x;
     N.reach = Math.min(1, Math.max(0, (C.NC.treeReach + 1.5 - Math.abs(dx)) / 1.5));
     if (P.y < 4.6 && dx < C.NC.treeReach && dx > -1.2 && (N.state === 'shake' || P.y < 1.6)) caught(S);
-    else if (P.y < 1.6 && Math.abs(dx) < C.NC.catchDx) caught(S);
+    else if (P.y < 1.6 && (Math.abs(dx) < C.NC.catchDx || (P.x > L.tree.zone[0] && N.x >= C.NC.treeMaxX - 0.1))) caught(S); // rơi xuống gốc cây: lính thò tay vào tóm
   }
 
   function caught(S) {
@@ -520,5 +536,5 @@
     S.snap = snapshot(S);
   }
 
-  window.SIM = { newState, step, start, restore, canSee, roomAt, height, snapshot };
+  window.SIM = { newState, step, start, restore, canSee, roomAt, height, halfW, snapshot };
 })();

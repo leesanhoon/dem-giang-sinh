@@ -284,23 +284,25 @@
   }
 
   function buildBedroom() {
-    const U = L.U, Z = -2.0;
+    // LÀN ĐI của Bông là z∈[-0.05, 0.62]. Mọi khối hình chạm làn này phải khớp đúng khối va chạm trong level.js.
+    const U = L.U, Z = -1.7; // giường phủ z -4.4..1.0; chân giường trước đặt ở z 0.85 (ngoài làn)
     const wood = M(0x6a4028), woodD = M(0x3e2618);
-    // giường
-    box(12, 0.5, 4.6, wood, 8, U + 0.55, Z);
-    for (const x of [2.2, 13.8]) for (const z of [Z - 2.1, Z + 2.1]) box(0.35, 0.8, 0.35, woodD, x, U + 0.4, z);
-    box(0.7, 4.2, 4.6, wood, 1.7, U + 2.1, Z);
-    box(0.7, 2.6, 4.6, wood, 13.8, U + 1.3 + 0.8 - 0.8, Z);
-    box(11.6, 0.6, 4.4, M(0xe8e0d0), 8, U + 1.1, Z);
-    const pil = sph(1, M(0xf0ece0), 3.4, U + 1.75, Z, null, 16); pil.scale.set(1.0, 0.4, 1.7);
-    const bl = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.5, 4.8), new THREE.MeshStandardMaterial({ map: tex.blanket, roughness: 0.95 }));
-    bl.position.set(9.0, U + 1.55, Z); bl.castShadow = bl.receiveShadow = true; scene.add(bl);
+    // khớp va chạm: thân giường x 2..14, y U+0.8..U+2.0; đầu giường 1.2..2.2 cao 4.2; cuối giường 13.4..14.2 từ U+0.8 tới U+2.6
+    box(12, 0.3, 5.4, wood, 8, U + 0.95, Z);
+    for (const x of [2.4, 13.6]) for (const z of [-4.1, 0.85]) box(0.26, 0.8, 0.26, woodD, x, U + 0.4, z);
+    box(1.0, 4.2, 5.4, wood, 1.7, U + 2.1, Z);
+    box(0.8, 1.8, 5.4, wood, 13.8, U + 1.7, Z);
+    box(11.6, 0.9, 5.2, M(0xe8e0d0), 7.9, U + 1.55, Z);
+    const pil = sph(1, M(0xf0ece0), 3.4, U + 2.05, -2.4, null, 16); pil.scale.set(1.0, 0.35, 1.5);
+    const bl = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.04, 5.3), new THREE.MeshStandardMaterial({ map: tex.blanket, roughness: 0.95 }));
+    bl.position.set(8.9, U + 2.02, Z); bl.castShadow = bl.receiveShadow = true; scene.add(bl);
     // bé đang ngủ (cục chăn nhô lên + tóc)
-    const lump = sph(1, new THREE.MeshStandardMaterial({ map: tex.blanket, roughness: 0.95 }), 7, U + 1.75, Z, null, 20); lump.scale.set(3.4, 0.9, 1.5);
+    // bé nằm phía sau, không chạm làn đi trên giường
+    const lump = sph(1, new THREE.MeshStandardMaterial({ map: tex.blanket, roughness: 0.95 }), 7, U + 2.0, -2.5, null, 20); lump.scale.set(3.4, 0.9, 1.4);
     dyn.kid = lump;
-    const hair = sph(0.7, M(0x2a1a10), 4.6, U + 2.05, Z - 0.2); hair.scale.set(1, 0.9, 1.1);
+    const hair = sph(0.7, M(0x2a1a10), 4.6, U + 2.3, -2.6); hair.scale.set(1, 0.9, 1.1);
     // váy giường che gầm (tối)
-    box(11.6, 0.3, 0.05, M(0x22324a), 8, U + 0.65, Z + 2.32);
+    box(11.6, 0.3, 0.05, M(0x22324a), 8, U + 0.95, 1.02);
     // đèn ngủ trên tủ đầu giường (sau)
     box(1.6, 1.8, 1.4, woodD, -0.0 + 0.4, U + 0.9, BACK + 1.0);
     cyl(0.2, 0.35, 0.8, M(0x8a7a60), 0.4, U + 2.2, BACK + 1.0);
@@ -319,18 +321,18 @@
     // rương đồ chơi
     const chest = new THREE.Group(); chest.position.set(30.4, U, 0); scene.add(chest);
     box(4, 2.5, 3.2, M(0x7a3a28), 0, 1.25, 0, chest);
-    box(4.2, 0.35, 3.4, M(0x5a2a1c), 0, 2.62, 0, chest);
+    box(4.0, 0.35, 3.4, M(0x5a2a1c), 0, 2.62, 0, chest);
     for (const x of [-1.6, 1.6]) box(0.25, 2.6, 3.3, M(0xb08a40, { metalness: 0.5, roughness: 0.5 }), x, 1.3, 0, chest);
     // gấu bông thò ra
-    const bear = new THREE.Group(); bear.position.set(1.2, 2.8, -0.6); bear.rotation.z = -0.4; chest.add(bear);
+    const bear = new THREE.Group(); bear.position.set(1.2, 2.8, -1.1); bear.rotation.z = -0.4; chest.add(bear);
     const fur = M(0x8a5a30);
     sph(0.45, fur, 0, 0.3, 0, bear); sph(0.35, fur, 0, 1.0, 0, bear); sph(0.13, fur, -0.25, 1.3, 0, bear); sph(0.13, fur, 0.25, 1.3, 0, bear);
     sph(0.05, M(0x0a0a0a), -0.12, 1.05, 0.3, bear); sph(0.05, M(0x0a0a0a), 0.12, 1.05, 0.3, bear);
     // tủ ngăn kéo (gầm thấp 0.75)
-    const dr = new THREE.Group(); dr.position.set(35.5, U, -1.2); scene.add(dr);
-    box(5, 3.75, 3.6, M(0x5a3a28), 0, 0.75 + 1.875, 0, dr);
-    for (let i = 0; i < 3; i++) { box(4.4, 1.0, 0.1, M(0x6a4a34), 0, 1.3 + i * 1.18, 1.82, dr); sph(0.12, M(0xc0a050, { metalness: 0.6, roughness: 0.4 }), 0, 1.3 + i * 1.18, 1.92, dr); }
-    for (const x of [-2.35, 2.35]) for (const z of [-1.6, 1.6]) box(0.25, 0.75, 0.25, M(0x2a1a10), x, 0.375, z, dr);
+    const dr = new THREE.Group(); dr.position.set(35.5, U, -1.0); scene.add(dr);
+    box(5, 3.75, 4.2, M(0x5a3a28), 0, 0.75 + 1.875, 0, dr);
+    for (let i = 0; i < 3; i++) { box(4.4, 1.0, 0.1, M(0x6a4a34), 0, 1.3 + i * 1.18, 2.12, dr); sph(0.12, M(0xc0a050, { metalness: 0.6, roughness: 0.4 }), 0, 1.3 + i * 1.18, 2.22, dr); }
+    for (const x of [-2.35, 2.35]) for (const z of [-1.9, 1.9]) box(0.25, 0.75, 0.25, M(0x2a1a10), x, 0.375, z, dr); // chân trước z=0.9: ngoài làn
     // đồ trên tủ: khung ảnh, hộp nhạc
     const fr = plane(1.6, 1.2, new THREE.MeshStandardMaterial({ map: tex.frame }), 34.2, U + 5.2, -2.6); fr.rotation.y = 0.1;
     const mb = new THREE.Group(); mb.position.set(37.3, U + 4.5, -2.2); scene.add(mb);
@@ -351,8 +353,8 @@
   function buildStairs() {
     const carpet = M(0x6a1e24), step = M(0x4a2e1e);
     for (const s of L.stairs) {
-      box(1, s.top, DEPTH - 3.6, step, (s.x0 + s.x1) / 2, s.top / 2, BACK + (DEPTH - 3.6) / 2 + 0.2);
-      box(1.02, 0.06, 2.6, carpet, (s.x0 + s.x1) / 2, s.top + 0.03, -0.3);
+      box(1, s.top, 5.2, step, (s.x0 + s.x1) / 2, s.top / 2, -1.6);
+      box(1.0, 0.04, 2.0, carpet, (s.x0 + s.x1) / 2, s.top - 0.02 + 0.001, -0.2);
     }
     // tay vịn phía trước (bóng đen)
     const rail = M(0x1a120c);
@@ -368,8 +370,8 @@
     const door = box(3.0, 7.2, 0.3, M(0x3a2216), 62, 3.6, BACK + 0.15);
     const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.24, 10, 24), M(0x1e4a2a)); wreath.position.set(62, 5.2, BACK + 0.45); scene.add(wreath);
     sph(0.18, M(0xc02028), 62, 4.5, BACK + 0.6);
-    cyl(0.12, 0.12, 6.5, M(0x2a1a10), 60.7, 3.25, BACK + 1.6);
-    const coat = sph(1, M(0x3a3a48), 60.7, 4.6, BACK + 1.9); coat.scale.set(0.8, 1.8, 0.5);
+    cyl(0.12, 0.12, 6.5, M(0x2a1a10), 60.7, 3.25, BACK + 0.8);
+    const coat = sph(1, M(0x3a3a48), 60.7, 4.6, BACK + 0.8); coat.scale.set(0.8, 1.8, 0.5);
     // ủng (chỗ nấp phía trước)
     const boot = (x, z, r) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r; scene.add(g); box(0.9, 2.4, 0.8, M(0x2a2018), 0, 1.2, 0, g); box(1.5, 0.7, 0.8, M(0x2a2018), 0.3, 0.35, 0, g); box(0.95, 0.3, 0.85, M(0xb0a080), 0, 2.3, 0, g); };
     boot(61.2, 1.5, 0.15); boot(62.6, 1.7, -0.2);
@@ -379,19 +381,20 @@
   function buildKitchen() {
     const cab = M(0x4a5a4a), top = M(0x9a9080), dk = M(0x232820);
     // tủ bếp dài phía sau
-    box(22, 3.4, 2.0, cab, 77, 1.7, BACK + 1.0);
-    box(22.4, 0.25, 2.2, top, 77, 3.5, BACK + 1.1);
-    for (let x = 67; x < 88; x += 2.2) { box(2.0, 2.8, 0.06, M(0x52624f), x + 1, 1.65, BACK + 2.02); box(0.1, 0.6, 0.1, M(0xc0b090, { metalness: 0.6 }), x + 1.7, 2.4, BACK + 2.1); }
+    // tủ bếp nông (z tới -3.1) để lính Kẹp Hạt Dẻ đi phía trước tủ mà không xuyên qua
+    box(22, 3.4, 1.2, cab, 77, 1.7, BACK + 0.6);
+    box(22.4, 0.25, 1.3, top, 77, 3.5, BACK + 0.65);
+    for (let x = 67; x < 88; x += 2.2) { box(2.0, 2.8, 0.06, M(0x52624f), x + 1, 1.65, BACK + 1.22); box(0.1, 0.6, 0.1, M(0xc0b090, { metalness: 0.6 }), x + 1.7, 2.4, BACK + 1.28); }
     // tủ treo
-    box(14, 2.6, 1.4, cab, 76, 7.6, BACK + 0.7);
+    box(14, 2.6, 1.2, cab, 76, 7.6, BACK + 0.6);
     // tủ lạnh
-    box(3.4, 8.2, 2.6, M(0xd8d4c8, { roughness: 0.4 }), 92, 4.1, BACK + 1.3);
-    box(0.12, 2.2, 0.12, M(0x909090, { metalness: 0.7 }), 90.6, 5.2, BACK + 2.7);
+    box(3.4, 8.2, 1.2, M(0xd8d4c8, { roughness: 0.4 }), 92, 4.1, BACK + 0.6);
+    box(0.12, 2.2, 0.08, M(0x909090, { metalness: 0.7 }), 90.6, 5.2, BACK + 1.25);
     // bếp lò với đèn nhỏ
-    box(3, 0.2, 2, M(0x202020), 85, 3.65, BACK + 1.1);
+    box(3, 0.2, 1.1, M(0x202020), 85, 3.65, BACK + 0.6);
     // đồ trên bàn bếp
-    cyl(0.6, 0.7, 1.4, M(0xb06030), 70, 4.3, BACK + 1.2);
-    cyl(0.4, 0.4, 0.9, M(0xe0e0d0), 72, 4.05, BACK + 1.0);
+    cyl(0.5, 0.55, 1.4, M(0xb06030), 70, 4.3, BACK + 0.6);
+    cyl(0.35, 0.35, 0.9, M(0xe0e0d0), 72, 4.05, BACK + 0.6);
     // đồng hồ treo tường
     const clock = new THREE.Group(); clock.position.set(76, 8.2, BACK + 0.05); scene.add(clock);
     const face = new THREE.Mesh(new THREE.CircleGeometry(0.9, 32), M(0xe8e0c8)); face.position.z = 1.45; clock.add(face);
@@ -400,24 +403,27 @@
     dyn.clockH = hand(0.5, 0.07); dyn.clockM = hand(0.75, 0.05); dyn.clockH.rotation.z = -0.05; dyn.clockM.rotation.z = 0.0;
     clock.position.z = BACK - 1.4 + 0.05;
     // bàn ăn
-    const T = new THREE.Group(); T.position.set(74.5, 0, 0.4); scene.add(T);
-    box(9.4, 0.2, 3.2, M(0x6a4a30), 0, 2.75, 0, T);
-    for (const x of [-4.3, 4.3]) for (const z of [-1.3, 1.3]) box(0.3, 2.65, 0.3, M(0x4a3020), x, 1.325, z, T);
+    // bàn: mặt bàn khớp va chạm (x 70..79, y 2.65..2.85); chân bàn ngoài làn đi (z=0), lính đi phía sau bàn
+    // bàn nằm giữa làn của lính (z ≤ -1) và mép trước; chân bàn z ±0.78 nằm ngoài làn đi của Bông
+    const T = new THREE.Group(); T.position.set(74.5, 0, 0); scene.add(T);
+    box(9.0, 0.2, 1.9, M(0x6a4a30), 0, 2.75, 0, T);
+    for (const x of [-4.3, 4.3]) for (const z of [-0.78, 0.78]) box(0.22, 2.65, 0.22, M(0x4a3020), x, 1.325, z, T);
     // khăn trải bàn đỏ caro buông xuống mặt trước (che bớt gầm)
     const cloth = new THREE.MeshStandardMaterial({ map: canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#a02028'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,0.35)'; for (let i = 0; i < w; i += 32) { g.fillRect(i, 0, 12, h); } for (let j = 0; j < h; j += 32) g.fillRect(0, j, w, 12); }), side: THREE.DoubleSide, roughness: 0.95 });
-    const cl = plane(9.6, 0.9, cloth, 0, 2.4, 1.62, T); cl.castShadow = true;
+    const cl = plane(9.2, 0.9, cloth, 0, 2.4, 0.97, T); cl.castShadow = true;
     // đồ trên bàn: bánh quy + ly sữa cho ông già Noel
-    cyl(0.6, 0.6, 0.06, M(0xe8e0d0), -1.5, 2.88, -0.4, T);
-    for (let i = 0; i < 4; i++) cyl(0.18, 0.18, 0.06, M(0xb07a40), -1.7 + i * 0.15, 2.95 + i * 0.04, -0.4, T, 12);
-    cyl(0.2, 0.18, 0.6, M(0xf0f0f0, { roughness: 0.3 }), -0.6, 3.15, -0.6, T);
-    cyl(0.12, 0.12, 0.6, M(0xe8d8b0), 2.4, 3.15, -0.3, T);
-    const flame = sph(0.07, new THREE.MeshBasicMaterial({ color: 0xffcc66 }), 2.4, 3.55, -0.3, T); flame.castShadow = false;
+    // đồ trên bàn đặt phía sau làn đi để Bông đi trên bàn không xuyên qua
+    cyl(0.28, 0.28, 0.05, M(0xe8e0d0), -1.5, 2.875, -0.65, T);
+    for (let i = 0; i < 3; i++) cyl(0.12, 0.12, 0.05, M(0xb07a40), -1.6 + i * 0.1, 2.93 + i * 0.04, -0.65, T, 12);
+    cyl(0.15, 0.13, 0.5, M(0xf0f0f0, { roughness: 0.3 }), -0.6, 3.1, -0.68, T);
+    cyl(0.1, 0.1, 0.6, M(0xe8d8b0), 2.4, 3.15, -0.7, T);
+    const flame = sph(0.07, new THREE.MeshBasicMaterial({ color: 0xffcc66 }), 2.4, 3.55, -0.7, T); flame.castShadow = false;
     // ghế
-    const chair = (x, flip) => { const g = new THREE.Group(); g.position.set(x, 0, 0.6); scene.add(g); box(1.8, 0.2, 1.8, M(0x5a3a26), 0, 1.65, 0, g); for (const dx of [-0.75, 0.75]) for (const dz of [-0.75, 0.75]) box(0.18, 1.55, 0.18, M(0x4a2e1c), dx, 0.78, dz, g); box(0.18, 2.6, 1.8, M(0x5a3a26), 0.82 * flip, 3.0, 0, g); };
+    const chair = (x, flip) => { const g = new THREE.Group(); g.position.set(x, 0, 0); scene.add(g); box(1.8, 0.2, 1.8, M(0x5a3a26), 0, 1.65, 0, g); for (const dx of [-0.75, 0.75]) for (const dz of [-0.75, 0.75]) box(0.18, 1.55, 0.18, M(0x4a2e1c), dx, 0.78, dz, g); box(0.18, 2.6, 1.8, M(0x5a3a26), 0.82 * flip, 3.0, 0, g); };
     chair(80.2, 1); chair(68.8, -1);
     // thùng rác (chỗ nấp mặt trước)
-    cyl(1.1, 1.0, 2.8, M(0x8a8a80, { metalness: 0.4, roughness: 0.5 }), 92.8, 1.4, 1.6);
-    cyl(1.15, 1.15, 0.2, M(0x707068, { metalness: 0.4 }), 92.8, 2.85, 1.6);
+    cyl(1.0, 0.9, 2.8, M(0x8a8a80, { metalness: 0.4, roughness: 0.5 }), 92.8, 1.4, 1.9);
+    cyl(1.05, 1.05, 0.2, M(0x707068, { metalness: 0.4 }), 92.8, 2.85, 1.9);
     // cổng chắn trẻ em
     const gm = M(0xe8e0d0);
     for (let z = BACK + 0.3; z < FRONT - 0.2; z += 0.36) box(0.1, 3.0, 0.1, gm, 97, 1.5, z);
@@ -427,18 +433,19 @@
 
   function buildLiving() {
     // sofa
-    const sofa = new THREE.Group(); sofa.position.set(110, 0, -1.0); scene.add(sofa);
+    // sofa khớp va chạm: thân x 104..116 y 0.7..1.5, tay x 103.4..104.6 / 115.4..116.6 cao 1.85; gầm 0..0.7 để nấp
+    const sofa = new THREE.Group(); sofa.position.set(110, 0, 0); scene.add(sofa);
     const fab = M(0x3a4a6a), fabD = M(0x2a3550);
-    box(12, 0.8, 3.4, fab, 0, 1.1, 0, sofa);
-    box(12, 2.0, 0.9, fab, 0, 1.7, -1.3, sofa);
-    box(10.8, 0.25, 0.9, fabD, 0, 2.75, -1.3, sofa);
-    for (const x of [-5.6, 5.6]) box(1.2, 1.2, 3.4, fabD, x, 1.25, 0, sofa);
-    for (const x of [-5.6, 5.6]) for (const z of [-1.5, 1.5]) box(0.3, 0.7, 0.3, M(0x1a120c), x, 0.35, z, sofa);
-    for (let i = 0; i < 3; i++) box(3.4, 0.4, 2.6, fabD, -3.6 + i * 3.6, 1.6, 0.2, sofa);
-    const pl = box(1.4, 1.2, 0.4, M(0xb03030), -4, 2.3, -0.7, sofa); pl.rotation.z = 0.2;
-    const blk = box(3, 0.3, 2, M(0x8a7050), 3, 2.6, -0.8, sofa); blk.rotation.z = -0.1;
+    box(12, 0.4, 1.75, fab, 0, 0.9, 0.025, sofa);
+    box(12, 2.0, 0.45, fab, 0, 1.7, -0.625, sofa);
+    box(10.8, 0.25, 0.45, fabD, 0, 2.75, -0.625, sofa);
+    for (const x of [-6.0, 6.0]) box(1.2, 1.15, 1.75, fabD, x, 1.275, 0.025, sofa);
+    for (const x of [-5.6, 5.6]) for (const z of [-0.65, 0.75]) box(0.24, 0.7, 0.24, M(0x1a120c), x, 0.35, z, sofa); // chân ngoài làn đi
+    for (let i = 0; i < 3; i++) box(3.4, 0.4, 1.3, fabD, -3.6 + i * 3.6, 1.3, 0.25, sofa);
+    const pl = box(1.4, 1.2, 0.25, M(0xb03030), -4, 2.1, -0.45, sofa); pl.rotation.z = 0.2;
+    const blk = box(3, 0.6, 0.2, M(0x8a7050), 3, 2.4, -0.45, sofa); blk.rotation.z = -0.1;
     // công tắc dây đèn (đế bấm chân)
-    const sw = new THREE.Group(); sw.position.set(119.6, 0, 0.2); scene.add(sw);
+    const sw = new THREE.Group(); sw.position.set(119.6, 0, 0.2); sw.userData.noclip = true; scene.add(sw); // nút giẫm: Bông đứng lên được
     box(0.9, 0.25, 0.7, M(0x222428), 0, 0.125, 0, sw);
     const btn = cyl(0.22, 0.24, 0.14, M(0xd02020, { emissive: 0xff2020, emissiveIntensity: 0.8 }), 0, 0.3, 0, sw);
     dyn.button = btn;
@@ -446,33 +453,33 @@
     const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(119.6, 0.06, 0.2), new THREE.Vector3(130, 0.05, -2.2), new THREE.Vector3(150, 0.05, -3.4), new THREE.Vector3(164, 0.05, -1.6), new THREE.Vector3(165, 0.9, -0.6)]);
     const cord = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.04, 6), M(0x1e3a22)); scene.add(cord);
     // bàn nước
-    const ct = new THREE.Group(); ct.position.set(128, 0, -0.4); scene.add(ct);
-    box(8, 0.2, 3.6, M(0x4a2e1c), 0, 1.5, 0, ct);
-    for (const x of [-3.7, 3.7]) for (const z of [-1.6, 1.6]) box(0.25, 1.42, 0.25, M(0x2e1c10), x, 0.71, z, ct);
-    // tách cacao + sách
-    cyl(0.25, 0.2, 0.4, M(0xe8e0d0), -2.4, 1.8, -0.5, ct, 14);
-    box(1.4, 0.25, 1.0, M(0x5a2020), 1.5, 1.73, -0.6, ct);
+    const ct = new THREE.Group(); ct.position.set(128, 0, 0.25); scene.add(ct);
+    box(8, 0.18, 1.9, M(0x4a2e1c), 0, 1.51, 0, ct);
+    for (const x of [-3.7, 3.7]) for (const z of [-0.8, 0.8]) box(0.22, 1.42, 0.22, M(0x2e1c10), x, 0.71, z, ct); // chân: trước/sau làn
+    // tách cacao + sách (mép sau bàn, không chắn đường)
+    cyl(0.18, 0.15, 0.35, M(0xe8e0d0), -2.4, 1.775, -0.76, ct, 14);
+    box(1.4, 0.2, 0.34, M(0x5a2020), 1.5, 1.7, -0.78, ct);
     // thảm phòng khách
     const rug = plane(22, 6, new THREE.MeshStandardMaterial({ map: tex.rug, roughness: 1 }), 130, 0.02, -0.4); rug.rotation.x = -Math.PI / 2;
     // lò sưởi
-    const fp = new THREE.Group(); fp.position.set(L.fireplace.x, 0, BACK + 0.9); scene.add(fp);
+    const fp = new THREE.Group(); fp.position.set(L.fireplace.x, 0, BACK + 0.45); scene.add(fp); // nông: lính đi trước lò sưởi
     const brick = new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#3a2a24'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 24) for (let x = ((y / 24) % 2) * 24; x < w; x += 48) { g.fillStyle = `rgb(${110 + Math.random() * 40},${50 + Math.random() * 20},${40})`; g.fillRect(x + 2, y + 2, 44, 20); } }, [2, 2]), roughness: 0.95 });
-    box(6.4, 5.4, 1.8, brick, 0, 2.7, 0, fp);
-    box(7.2, 0.4, 2.2, M(0x2e1e16), 0, 5.6, 0.1, fp);
-    box(3.4, 2.8, 0.5, M(0x080404), 0, 1.6, 0.7, fp);
+    box(6.4, 5.4, 1.2, brick, 0, 2.7, 0, fp);
+    box(7.2, 0.4, 1.3, M(0x2e1e16), 0, 5.6, 0.05, fp);
+    box(3.4, 2.8, 0.1, M(0x080404), 0, 1.6, 0.56, fp);
     // than hồng
-    for (let i = 0; i < 6; i++) { const e = sph(0.25, M(0x200800, { emissive: 0xff3a08, emissiveIntensity: 1.6 }), -1 + i * 0.4, 0.4, 0.8, fp, 8); e.scale.y = 0.5; dyn.flick.push(e); }
+    for (let i = 0; i < 6; i++) { const e = sph(0.2, M(0x200800, { emissive: 0xff3a08, emissiveIntensity: 1.6 }), -1 + i * 0.4, 0.4, 0.45, fp, 8); e.scale.y = 0.5; dyn.flick.push(e); }
     // tất treo
-    const stock = (x, col) => { const g = new THREE.Group(); g.position.set(x, 5.0, 1.15); fp.add(g); box(0.6, 1.4, 0.25, M(col), 0, -0.7, 0, g); box(0.9, 0.45, 0.25, M(col), 0.2, -1.4, 0, g); box(0.7, 0.3, 0.3, M(0xf0f0e8), 0, 0, 0, g); };
+    const stock = (x, col) => { const g = new THREE.Group(); g.position.set(x, 5.0, 0.75); fp.add(g); box(0.6, 1.4, 0.25, M(col), 0, -0.7, 0, g); box(0.9, 0.45, 0.25, M(col), 0.2, -1.4, 0, g); box(0.7, 0.3, 0.3, M(0xf0f0e8), 0, 0, 0, g); };
     stock(-2, 0xb02028); stock(0, 0x2a7040); stock(2, 0xb02028);
     // đồng hồ quả lắc trên lò sưởi + nến
     cyl(0.12, 0.12, 0.8, M(0xf0e8d0), -2.8, 6.2, 0.2, fp); cyl(0.12, 0.12, 0.8, M(0xf0e8d0), 2.8, 6.2, 0.2, fp);
     // gối/hộp quà chồng (chỗ nấp trước)
-    const giftPile = new THREE.Group(); giftPile.position.set(142, 0, 1.7); scene.add(giftPile);
+    const giftPile = new THREE.Group(); giftPile.position.set(142, 0, 1.75); scene.add(giftPile);
     const gbox = (w, h, d, t, x, y, r) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 })); m.position.set(x, y + h / 2, 0); m.rotation.y = r; m.castShadow = m.receiveShadow = true; giftPile.add(m); return m; };
     gbox(2.4, 1.6, 1.6, tex.gift2, -0.4, 0, 0.1); gbox(1.6, 1.2, 1.3, tex.gift, 0.9, 0, -0.2); gbox(1.4, 1.0, 1.2, tex.gift, -0.3, 1.6, 0.3);
     // ghế đôn
-    const ot = new THREE.Group(); ot.position.set(147.7, 0, 1.6); scene.add(ot);
+    const ot = new THREE.Group(); ot.position.set(147.7, 0, 2.3); scene.add(ot); // trước làn đi: chỗ nấp phía trước
     cyl(1.5, 1.5, 1.6, M(0x7a4a2a), 0, 0.95, 0, ot, 24); cyl(1.55, 1.55, 0.25, M(0x5a3420), 0, 1.8, 0, ot, 24);
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.6; cyl(0.12, 0.1, 0.2, M(0x2a1a10), Math.cos(a) * 1.2, 0.1, Math.sin(a) * 1.2, ot, 8); }
     // cây thông
@@ -483,29 +490,31 @@
     const T = L.tree, cx = T.cx, z = T.z;
     const grp = new THREE.Group(); grp.position.set(cx, 0, z); scene.add(grp); dyn.tree = grp;
     // chậu/chân
-    cyl(2.6, 3.0, 0.9, M(0x7a2020), 0, 0.45, 0, grp, 24);
-    cyl(2.7, 2.7, 0.12, M(0xc8a040, { metalness: 0.5, roughness: 0.5 }), 0, 0.9, 0, grp, 24);
+    // bục gỗ vuông khớp va chạm 'stand' (x 163..169, cao 0.9), phủ qua làn đi
+    box(6, 0.9, 4.6, M(0x7a2020), 0, 0.45, 0.4, grp);
+    box(6.1, 0.08, 4.7, M(0xc8a040, { metalness: 0.5, roughness: 0.5 }), 0, 0.86, 0.4, grp);
     cyl(0.4, 0.5, 8.6, M(0x3a2414), 0, 4.8, 0, grp, 10);
     // tầng lá (nón)
     const needle = new THREE.MeshStandardMaterial({ color: 0x1f4a2c, roughness: 0.95, flatShading: true });
     const tiers = [[5.2, 3.2, 1.4], [4.6, 3.0, 2.6], [4.0, 2.8, 3.8], [3.3, 2.6, 5.0], [2.6, 2.4, 6.2], [1.8, 2.2, 7.3], [1.0, 1.8, 8.3]];
     for (const [r, h, y] of tiers) {
       const c = new THREE.Mesh(new THREE.ConeGeometry(r * 0.62, h, 9, 1), needle);
-      c.position.y = y + h / 2 - 0.3; c.castShadow = true; c.receiveShadow = true; c.scale.z = 0.7; grp.add(c);
+      c.position.y = y + h / 2 - 0.3; c.castShadow = true; c.receiveShadow = true; c.scale.z = 0.42; grp.add(c); // tán lá nằm sau làn đi (z ≤ -0.45)
     }
     // cành đứng được: cành gỗ thò ra phía trước có lá
     const bm = M(0x4a2e18), lm = new THREE.MeshStandardMaterial({ color: 0x2a6a3a, roughness: 0.9, flatShading: true });
     dyn.branchMeshes = [];
     L.branches.forEach(([a, b, y]) => {
-      const g = new THREE.Group(); grp.add(g);
+      const g = new THREE.Group(); g.userData.oneway = true; grp.add(g); // cành = sàn một chiều: nhảy xuyên từ dưới lên là đúng luật
       const w = b - a, mx = (a + b) / 2 - cx;
-      const log = box(w, 0.22, 0.5, bm, mx, y - 0.11, 0.9, g);
+      // cành thò ra khỏi tán tới làn đi (z -1.2..0.8 tuyệt đối); mặt trên đúng y va chạm
+      const log = box(w, 0.22, 1.7, bm, mx, y - 0.11, 1.75, g);
       for (let i = 0; i < Math.ceil(w / 0.6); i++) {
         const t = a + 0.3 + i * 0.6 - cx;
-        const n = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.7, 6), lm);
-        n.position.set(t, y - 0.32, 0.9); n.rotation.z = Math.PI; n.castShadow = true; g.add(n);
-        const n2 = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.55, 6), lm);
-        n2.position.set(t + 0.2, y - 0.05, 0.6 + Math.random() * 0.4); n2.castShadow = true; g.add(n2);
+        const n = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.6, 6), lm);
+        n.position.set(t, y - 0.45, 1.7); n.rotation.z = Math.PI; n.castShadow = true; g.add(n);
+        const n2 = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.55, 6), lm);
+        n2.position.set(t + 0.2, y + 0.1, 1.1 + Math.random() * 0.15); n2.castShadow = true; g.add(n2); // lá phía sau làn
       }
       dyn.branchMeshes.push(g);
     });
@@ -515,7 +524,7 @@
       const t = i / 70, y = 1.6 + t * 7.0, r = (5.2 - t * 4.4) * 0.62 * 0.95, a = t * Math.PI * 9;
       const col = cols[i % 4];
       const m = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 2.2 });
-      const b = sph(0.09, m, Math.cos(a) * r, y, Math.sin(a) * r * 0.7, grp, 8); b.castShadow = false;
+      const b = sph(0.09, m, Math.cos(a) * r, y, Math.sin(a) * r * 0.5, grp, 8); b.castShadow = false;
       if (Math.sin(a) > -0.2) dyn.bulbs.push(b);
       else b.visible = Math.random() < 0.3;
       b.userData.mat = m;
@@ -523,13 +532,13 @@
     // quả châu treo
     for (let i = 0; i < 22; i++) {
       const t = Math.random(), y = 1.8 + t * 6.0, r = (5.0 - t * 4.2) * 0.6, a = Math.random() * Math.PI - 0.1;
-      sph(0.22, M([0xc02030, 0xd0a030, 0x2a60b0, 0xe0e0e0][i % 4], { metalness: 0.6, roughness: 0.25 }), Math.cos(a) * r, y, Math.sin(a) * r * 0.7, grp, 12);
+      sph(0.22, M([0xc02030, 0xd0a030, 0x2a60b0, 0xe0e0e0][i % 4], { metalness: 0.6, roughness: 0.25 }), Math.cos(a) * r, y, -Math.abs(Math.sin(a)) * r * 0.42 - 0.2, grp, 12); // quả châu nằm phía sau làn đi
     }
     // ngôi sao đỉnh
     const sh = new THREE.Shape();
     for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, rr = i % 2 ? 0.28 : 0.65; if (i) sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
     const star = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.18, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04 }), M(0xffd060, { emissive: 0xffb020, emissiveIntensity: 0.4, metalness: 0.4, roughness: 0.3 }));
-    star.position.set(0, T.star.cy + 0.25, 0.1); grp.add(star); dyn.star = star;
+    star.position.set(0, T.star.cy + 0.25, 1.9); star.userData.noclip = true; grp.add(star); dyn.star = star; // ngôi sao ở làn đi để Bông chạm được
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glow, color: 0xffd070, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.scale.set(3, 3, 1); halo.position.copy(star.position); grp.add(halo); dyn.starHalo = halo;
   }
@@ -609,7 +618,10 @@
     root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
     // đèn rọi nhẹ quanh búp bê để luôn thấy nhân vật
     const fill = new THREE.PointLight(0xa8b8ff, 1.6, 3.2, 1.2); fill.position.set(0.4, 1.2, 1.6); root.add(fill);
-    return { root, body, hips, torso, neck, arms, legs, braids, fill, rot: Math.PI / 2, crouch: 0, vz: 0, zVis: 0 };
+    // mô hình cao 1.31 → thu về đúng chiều cao va chạm (CFG.PH = 1.1) để đầu không xuyên trần/gầm
+    body.scale.setScalar(C.PH / 1.31);
+    // cp: dáng bò (đo bằng tools/clip-check.cjs cho vừa hộp va chạm khi cúi)
+    return { root, body, hips, torso, neck, arms, legs, braids, fill, rot: Math.PI / 2, crouch: 0, yVis: null, land: 0, cp: { hipY: 0.24, hipZ: -0.25, lean: 1.55, neck: -0.9, leg: 1.3 } };
   }
 
   // ---------- Kẹp Hạt Dẻ
@@ -719,10 +731,10 @@
       }
       m.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
       m.position.set(p.x, p.y + p.h / 2, 0);
-      scene.add(m); dyn.boxes[p.id] = m;
+      m.userData.pushable = true; scene.add(m); dyn.boxes[p.id] = m;
     }
     L.orbs.forEach((o) => {
-      const g = new THREE.Group(); g.position.set(o.x, o.y + 0.32, 0.2); scene.add(g);
+      const g = new THREE.Group(); g.position.set(o.x, o.y + 0.32, 0.2); g.userData.noclip = true; scene.add(g);
       const b = sph(0.2, M(o.color, { metalness: 0.5, roughness: 0.2, emissive: o.color, emissiveIntensity: 0.35 }), 0, 0, 0, g, 16);
       cyl(0.06, 0.06, 0.08, M(0xd0b050, { metalness: 0.7 }), 0, 0.21, 0, g, 8);
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glow, color: o.color, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -741,7 +753,7 @@
     lights.moon.shadow.mapSize.set(2048, 2048); lights.moon.shadow.bias = -0.0008; lights.moon.shadow.normalBias = 0.02;
     scene.add(lights.moon); scene.add(lights.moon.target);
     lights.night = new THREE.PointLight(0xffa860, 30, 22, 1.3); lights.night.position.set(0.6, L.U + 3.0, BACK + 1.6); scene.add(lights.night);
-    lights.candle = new THREE.PointLight(0xffb060, 4, 6, 1.5); lights.candle.position.set(76.9, 3.8, 0.2); scene.add(lights.candle);
+    lights.candle = new THREE.PointLight(0xffb060, 4, 6, 1.5); lights.candle.position.set(76.9, 3.8, -0.7); scene.add(lights.candle);
     lights.fire = new THREE.PointLight(0xff6a20, 14, 14, 1.3); lights.fire.position.set(L.fireplace.x, 1.2, BACK + 2.4); scene.add(lights.fire);
     lights.tree = [0xff5050, 0x50ff80, 0xffc850].map((c, i) => { const l = new THREE.PointLight(c, 22, 20, 1.2); l.position.set(L.tree.cx + (i - 1) * 2, 2.5 + i * 2.2, L.tree.z + 2.4); scene.add(l); return l; });
     lights.stairs = new THREE.PointLight(0x8090c0, 22, 20, 1.1); lights.stairs.position.set(48, 13, BACK + 3); scene.add(lights.stairs);
@@ -770,6 +782,7 @@
     cam = new THREE.PerspectiveCamera(36, 16 / 9, 0.3, 120);
     makeTextures(); buildHouse(); buildDynamic(); buildLights(); buildDust();
     doll = buildDoll(); nc = buildNC();
+    G.dbg = { scene, doll, nc, cam };
     G.resize();
     window.addEventListener('resize', G.resize);
     camS.x = L.start.x; camS.y = L.U + 2.6;
@@ -822,36 +835,66 @@
     for (const e of S.events) if (e.type === 'shake') camS.shake = 1;
     for (const e of S.events) if (e.type === 'caught') camS.shake = 0.8;
 
-    // ---- búp bê
+    // ---- búp bê: luôn ở làn z=0 (đúng chỗ tính va chạm). Dáng lấy thẳng từ trạng thái logic (đứng/bò/nhảy/rơi/leo/đẩy).
     const D = doll;
-    let zt = P.z;
-    if (P.hidden) { zt = -0.2; }
-    D.zVis += (zt - D.zVis) * Math.min(1, dt * 6);
     let ry = P.y;
     if (S.phase === 'caught') { ry = P.y + Math.min(2.2, S.caughtT * 2.2); }
-    D.root.position.set(P.x, ry, D.zVis);
-    const targetRot = P.face > 0 ? Math.PI / 2 - 0.35 : -Math.PI / 2 + 0.35;
-    let dr = targetRot - D.rot; D.rot += dr * Math.min(1, dt * 12);
+    // lên/xuống bậc thang: làm mượt độ cao hình (logic bước tức thì 0.66) — chỉ khi đang đứng đất và chênh ít
+    if (D.yVis === null || !P.ground || P.mantle || S.phase !== 'play' || Math.abs(ry - D.yVis) > 0.8) D.yVis = ry;
+    else D.yVis += (ry - D.yVis) * Math.min(1, dt * 22);
+    for (const e of S.events) if (e.type === 'land') D.land = Math.min(1, 0.4 + (e.h || 0) * 0.25);
+    D.land = Math.max(0, D.land - dt * 5);
+    D.root.position.set(P.x, D.yVis, 0);
+    const targetRot = P.face > 0 ? Math.PI / 2 - 0.3 : -Math.PI / 2 + 0.3;
+    let dr = targetRot - D.rot; D.rot += dr * Math.min(1, dt * 14);
     D.body.rotation.y = D.rot;
-    D.crouch += ((P.crouch ? 1 : 0) - D.crouch) * Math.min(1, dt * 12);
+    D.crouch += ((P.crouch && !P.mantle ? 1 : 0) - D.crouch) * Math.min(1, dt * 14);
     const ph = P.walkPhase * Math.PI;
     const sp = Math.min(1, Math.abs(P.vx) / C.RUN);
     const moving = P.ground && Math.abs(P.vx) > 0.2;
     const swing = moving ? Math.sin(ph) * (0.35 + sp * 0.6) : 0;
     const t = now;
+    // dáng đứng/đi/chạy
     let armL = -swing, armR = swing, legL = swing, legR = -swing, lean = sp * 0.25, armSideL = 0.12, armSideR = -0.12;
-    D.hips.position.y = 0.42 + (moving ? Math.abs(Math.cos(ph)) * 0.04 : Math.sin(t * 2) * 0.006) - D.crouch * 0.22;
-    if (!P.ground && !P.mantle) { armL = armR = -2.4; legL = 0.5; legR = -0.3; lean = 0.1; }
-    if (P.mantle) { const k = Math.min(1, P.mantle.t / C.MANTLE_T); armL = armR = -2.9 + k * 1.6; legL = 0.8 - k; legR = -0.6 + k; lean = 0.4; }
-    if (P.push) { armL = armR = -1.4; lean = 0.45 * (P.push.side === -P.face ? 1 : -0.4); }
-    if (P.crouch) { lean = 0.55 + (moving ? 0.1 : 0); legL = legL * 0.6 - 0.9; legR = legR * 0.6 - 0.9; armL = armL * 0.5 - 0.5; armR = armR * 0.5 - 0.5; }
+    let hipY = 0.42 + (moving ? Math.abs(Math.cos(ph)) * 0.04 : Math.sin(t * 2) * 0.006) - D.land * 0.12, hipZ = 0, neck = 0;
+    if (D.land > 0) { legL = legR = -0.35 * D.land; lean += 0.25 * D.land; }
+    if (!P.ground && !P.mantle) {
+      if (P.vy > 0) { armL = -2.5; armR = -0.6; legL = -0.9; legR = 0.35; lean = 0.15; } // bật lên: co một chân
+      else { const f = Math.min(1, -P.vy / 8); armL = -2.0 - f * 0.6; armR = -2.3 - f * 0.4; armSideL = 0.5; armSideR = -0.5; legL = 0.25; legR = -0.35; lean = -0.1; } // rơi: dang tay
+    }
+    if (P.mantle) {
+      // leo mép: 0–55% treo tay đu người lên (chân đạp), 55–100% chống tay, co gối trèo qua
+      const m = P.mantle, k = Math.min(1, m.t / C.MANTLE_T);
+      // tay luôn bám vào góc mép đang leo: tính góc vai → góc mép (trong hệ của thân, đã trừ độ nghiêng)
+      const sc = C.PH / 1.31, dir = m.x1 > m.x0 ? 1 : -1;
+      const edgeX = m.x1 - dir * C.HW * 0.9, edgeY = m.y1;
+      if (k < 0.55) { const q = k / 0.55; lean = 0.2 + q * 0.3; legL = 0.3 + Math.sin(q * 9) * 0.35; legR = -0.25 - Math.sin(q * 9) * 0.35; hipY = 0.42; }
+      else { const q = (k - 0.55) / 0.45; lean = 0.75 * (1 - q) + 0.1; legL = -1.7 * (1 - q); legR = 0.3 * (1 - q); hipY = 0.42 - 0.12 * (1 - q); }
+      const shY = P.y + (hipY + 0.44 * Math.cos(lean)) * sc, shF = 0.44 * Math.sin(lean) * sc;
+      const f = (edgeX - P.x) * dir - shF, v = edgeY - shY;
+      const reach = Math.atan2(Math.max(0.02, f), -v); // 0 = buông xuống, π = giơ thẳng lên
+      armL = armR = -Math.min(3.0, reach) - lean * 0;
+      armL -= 0; armSideL = 0.25; armSideR = -0.25;
+      armL = armR = armL + lean; // bù lại phần thân đã nghiêng
+    }
+    if (P.push) { armL = armR = -1.45; armSideL = 0.05; armSideR = -0.05; lean = P.push.side === -P.face ? 0.45 : -0.25; legL = swing * 0.8 + 0.2; legR = -swing * 0.8 + 0.2; }
     if (S.phase === 'caught') { armL = armR = -2.6 + Math.sin(t * 20) * 0.3; legL = Math.sin(t * 22) * 0.6; legR = -legL; lean = -0.2; }
     if (S.phase === 'end') { armL = -2.8; armR = -2.2 + Math.sin(t * 6) * 0.4; lean = 0; D.body.rotation.y += (0 - D.body.rotation.y) * 0.1; D.rot = D.body.rotation.y; }
+    // dáng bò (cúi): người nằm gần ngang, gối chạm sàn, tay chống — cao ≤ PH_CROUCH, dài ≤ 2*HW_CROUCH
+    const k = D.crouch;
+    if (k > 0.001) {
+      const cs = moving ? Math.sin(ph) * 0.28 : 0;
+      const mix = (a, b) => a + (b - a) * k, cp = D.cp;
+      hipY = mix(hipY, cp.hipY); hipZ = mix(hipZ, cp.hipZ); lean = mix(lean, cp.lean); neck = mix(neck, cp.neck);
+      legL = mix(legL, cp.leg + cs); legR = mix(legR, cp.leg - cs);
+      armL = mix(armL, -1.7 - cs); armR = mix(armR, -1.7 + cs); armSideL = mix(armSideL, 0.15); armSideR = mix(armSideR, -0.15);
+    }
+    D.hips.position.set(0, hipY, hipZ);
     D.torso.rotation.x = lean;
     D.arms[0].rotation.x = armL; D.arms[1].rotation.x = armR;
     D.arms[0].rotation.z = armSideL; D.arms[1].rotation.z = armSideR;
     D.legs[0].rotation.x = legL; D.legs[1].rotation.x = legR;
-    D.neck.rotation.x = -lean * 0.6 + (P.hidden ? 0.15 : 0);
+    D.neck.rotation.x = (k > 0.001 ? neck : -lean * 0.6) + (P.hidden ? 0.15 : 0);
     D.neck.rotation.y = Math.sin(t * 0.6) * 0.08 + (N.seeing ? 0.3 * Math.sign(N.x - P.x) * P.face : 0);
     D.braids.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * (0.1 + sp * 0.3) + Math.sin(ph + i) * 0.1 * sp; b.rotation.x = sp * 0.5 + (P.vy > 0 ? -0.3 : P.vy < -2 ? 0.6 : 0); });
     D.fill.intensity = P.hidden ? 0.5 : 1.6;
