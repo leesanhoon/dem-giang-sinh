@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đêm Giáng Sinh</title>
+<meta name="description" content="Game phiêu lưu rùng rợn nhẹ 3D trên web: búp bê vải Bông lạc trong căn nhà khổng lồ đêm Noel, phải lẻn qua chú lính Kẹp Hạt Dẻ để về lại đỉnh cây thông. Chơi trên máy tính.">
+<meta property="og:title" content="Đêm Giáng Sinh">
+<meta property="og:description" content="Búp bê vải Bông phải lẻn qua chú lính Kẹp Hạt Dẻ khổng lồ để về lại đỉnh cây thông trước khi trời sáng.">
+<meta property="og:image" content="https://giangsinh.tanninh.id.vn/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css?v=__V__">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="letter"><i></i><i></i></div>
+<div id="blackout"></div>
+
+<div id="hud" hidden>
+  <div id="saved">Đã lưu</div>
+  <div id="orbs"><b class="orb"></b><span id="orbN">0</span>/5</div>
+</div>
+<div id="hint"></div>
+
+<div id="intro" hidden>
+  <p>Nửa đêm Giáng Sinh.</p>
+  <p>Bông bị bỏ quên trên sàn phòng ngủ, xa chỗ của mình trên đỉnh cây thông.</p>
+  <p class="dim">Phải về đó trước khi trời sáng.</p>
+</div>
+
+<section id="title" class="screen">
+  <div class="tcard">
+    <p class="kicker">Chương 1</p>
+    <h1>Đêm Giáng Sinh</h1>
+    <p class="lede">Búp bê vải Bông lạc giữa căn nhà khổng lồ lúc nửa đêm. Một chú lính Kẹp Hạt Dẻ đang đi tuần dưới nhà. Hãy lẻn về đỉnh cây thông mà không để bị bắt.</p>
+    <div class="btns">
+      <button id="bCont" class="primary" hidden>Chơi tiếp</button>
+      <button id="bPlay" class="primary">Chơi mới</button>
+    </div>
+    <dl class="keys">
+      <div><dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Đi</dd></div>
+      <div><dt><kbd>W</kbd><kbd>S</kbd></dt><dd>Vào sâu / ra ngoài</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>Chạy (gây tiếng động)</dd></div>
+      <div><dt><kbd>Space</kbd></dt><dd>Nhảy, bám mép</dd></div>
+      <div><dt><kbd>C</kbd></dt><dd>Cúi, nấp, bám chặt</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>Giữ để đẩy kéo, bấm để dùng</dd></div>
+    </dl>
+    <p class="note">Chơi trên máy tính, nên đeo tai nghe. Khoảng 10 phút. Rùng rợn nhẹ, không có cảnh máu me.</p>
+  </div>
+</section>
+
+<section id="pause" class="screen" hidden>
+  <div class="pcard">
+    <h2>Tạm dừng</h2>
+    <p class="goal" id="pGoal"></p>
+    <p class="small">Quả châu nhặt được: <b id="pOrbs">0 / 5</b></p>
+    <div class="btns col">
+      <button id="bResume" class="primary">Chơi tiếp (Esc)</button>
+      <button id="bRestart">Về điểm lưu gần nhất</button>
+      <button id="bMute">Tắt tiếng (M)</button>
+      <label class="vol">Âm lượng <input id="vol" type="range" min="0" max="1" step="0.05"></label>
+      <button id="bQuit">Về màn hình chính</button>
+    </div>
+  </div>
+</section>
+
+<section id="end" class="screen" hidden>
+  <div class="tcard">
+    <p class="kicker">Hết chương 1</p>
+    <h1>Bông đã về nhà</h1>
+    <p class="lede">Sáng mai bé con thức dậy sẽ thấy Bông vẫn ngồi trên đỉnh cây thông, như chưa từng rời đi.</p>
+    <dl class="stats">
+      <div><dt>Thời gian</dt><dd id="eTime"></dd></div>
+      <div><dt>Quả châu</dt><dd id="eOrbs"></dd></div>
+      <div><dt>Bị bắt</dt><dd id="eDeaths"></dd></div>
+    </dl>
+    <p class="note">Chương 2 "Giao Thừa" sẽ ra trước đêm 31/12.</p>
+    <div class="btns"><button id="bAgain" class="primary">Chơi lại</button><a class="btn" href="https://game.tanninh.id.vn">Game khác</a></div>
+  </div>
+</section>
+
+<div id="mobile">
+  <p>Game này chỉ chơi trên máy tính có bàn phím.</p>
+</div>
+
+<script src="vendor/three.js?v=__V__"></script>
+<script src="config.js?v=__V__"></script>
+<script src="level.js?v=__V__"></script>
+<script src="sim.js?v=__V__"></script>
+<script src="audio.js?v=__V__"></script>
+<script src="gfx.js?v=__V__"></script>
+<script src="main.js?v=__V__"></script>
+</body>
+</html>
