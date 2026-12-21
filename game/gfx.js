@@ -413,11 +413,11 @@
     const cl = plane(9.2, 0.9, cloth, 0, 2.4, 0.97, T); cl.castShadow = true;
     // đồ trên bàn: bánh quy + ly sữa cho ông già Noel
     // đồ trên bàn đặt phía sau làn đi để Bông đi trên bàn không xuyên qua
-    cyl(0.28, 0.28, 0.05, M(0xe8e0d0), -1.5, 2.875, -0.65, T);
-    for (let i = 0; i < 3; i++) cyl(0.12, 0.12, 0.05, M(0xb07a40), -1.6 + i * 0.1, 2.93 + i * 0.04, -0.65, T, 12);
-    cyl(0.15, 0.13, 0.5, M(0xf0f0f0, { roughness: 0.3 }), -0.6, 3.1, -0.68, T);
-    cyl(0.1, 0.1, 0.6, M(0xe8d8b0), 2.4, 3.15, -0.7, T);
-    const flame = sph(0.07, new THREE.MeshBasicMaterial({ color: 0xffcc66 }), 2.4, 3.55, -0.7, T); flame.castShadow = false;
+    cyl(0.18, 0.18, 0.05, M(0xe8e0d0), -1.5, 2.875, -0.8, T);
+    for (let i = 0; i < 3; i++) cyl(0.08, 0.08, 0.05, M(0xb07a40), -1.6 + i * 0.1, 2.93 + i * 0.04, -0.8, T, 12);
+    cyl(0.13, 0.11, 0.5, M(0xf0f0f0, { roughness: 0.3 }), -0.6, 3.1, -0.8, T);
+    cyl(0.09, 0.09, 0.6, M(0xe8d8b0), 2.4, 3.15, -0.8, T);
+    const flame = sph(0.07, new THREE.MeshBasicMaterial({ color: 0xffcc66 }), 2.4, 3.55, -0.8, T); flame.castShadow = false;
     // ghế
     const chair = (x, flip) => { const g = new THREE.Group(); g.position.set(x, 0, 0); scene.add(g); box(1.8, 0.2, 1.8, M(0x5a3a26), 0, 1.65, 0, g); for (const dx of [-0.75, 0.75]) for (const dz of [-0.75, 0.75]) box(0.18, 1.55, 0.18, M(0x4a2e1c), dx, 0.78, dz, g); box(0.18, 2.6, 1.8, M(0x5a3a26), 0.82 * flip, 3.0, 0, g); };
     chair(80.2, 1); chair(68.8, -1);
@@ -437,13 +437,13 @@
     const sofa = new THREE.Group(); sofa.position.set(110, 0, 0); scene.add(sofa);
     const fab = M(0x3a4a6a), fabD = M(0x2a3550);
     box(12, 0.4, 1.75, fab, 0, 0.9, 0.025, sofa);
-    box(12, 2.0, 0.45, fab, 0, 1.7, -0.625, sofa);
-    box(10.8, 0.25, 0.45, fabD, 0, 2.75, -0.625, sofa);
+    box(12, 2.0, 0.32, fab, 0, 1.7, -0.84, sofa); // lưng sofa sau dải Bông đi (z ≥ -0.65), trước làn lính
+    box(10.8, 0.25, 0.32, fabD, 0, 2.75, -0.84, sofa);
     for (const x of [-6.0, 6.0]) box(1.2, 1.15, 1.75, fabD, x, 1.275, 0.025, sofa);
-    for (const x of [-5.6, 5.6]) for (const z of [-0.65, 0.75]) box(0.24, 0.7, 0.24, M(0x1a120c), x, 0.35, z, sofa); // chân ngoài làn đi
-    for (let i = 0; i < 3; i++) box(3.4, 0.4, 1.3, fabD, -3.6 + i * 3.6, 1.3, 0.25, sofa);
-    const pl = box(1.4, 1.2, 0.25, M(0xb03030), -4, 2.1, -0.45, sofa); pl.rotation.z = 0.2;
-    const blk = box(3, 0.6, 0.2, M(0x8a7050), 3, 2.4, -0.45, sofa); blk.rotation.z = -0.1;
+    for (const x of [-5.6, 5.6]) for (const z of [-0.76, 0.76]) box(0.16, 0.7, 0.16, M(0x1a120c), x, 0.35, z, sofa); // chân ngoài dải đi
+    for (let i = 0; i < 3; i++) box(3.4, 0.4, 1.4, fabD, -3.6 + i * 3.6, 1.3, -0.02, sofa);
+    const pl = box(1.4, 1.2, 0.1, M(0xb03030), -4, 2.1, -0.73, sofa); pl.rotation.z = 0.2;
+    const blk = box(3, 0.6, 0.1, M(0x8a7050), 3, 2.4, -0.73, sofa); blk.rotation.z = -0.1;
     // công tắc dây đèn (đế bấm chân)
     const sw = new THREE.Group(); sw.position.set(119.6, 0, 0.2); sw.userData.noclip = true; scene.add(sw); // nút giẫm: Bông đứng lên được
     box(0.9, 0.25, 0.7, M(0x222428), 0, 0.125, 0, sw);
@@ -453,12 +453,12 @@
     const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(119.6, 0.06, 0.2), new THREE.Vector3(130, 0.05, -2.2), new THREE.Vector3(150, 0.05, -3.4), new THREE.Vector3(164, 0.05, -1.6), new THREE.Vector3(165, 0.9, -0.6)]);
     const cord = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.04, 6), M(0x1e3a22)); scene.add(cord);
     // bàn nước
-    const ct = new THREE.Group(); ct.position.set(128, 0, 0.25); scene.add(ct);
-    box(8, 0.18, 1.9, M(0x4a2e1c), 0, 1.51, 0, ct);
-    for (const x of [-3.7, 3.7]) for (const z of [-0.8, 0.8]) box(0.22, 1.42, 0.22, M(0x2e1c10), x, 0.71, z, ct); // chân: trước/sau làn
+    const ct = new THREE.Group(); ct.position.set(128, 0, 0); scene.add(ct);
+    box(8, 0.18, 2.0, M(0x4a2e1c), 0, 1.51, 0, ct);
+    for (const x of [-3.7, 3.7]) for (const z of [-0.85, 0.85]) box(0.2, 1.42, 0.2, M(0x2e1c10), x, 0.71, z, ct); // chân ngoài dải đi
     // tách cacao + sách (mép sau bàn, không chắn đường)
-    cyl(0.18, 0.15, 0.35, M(0xe8e0d0), -2.4, 1.775, -0.76, ct, 14);
-    box(1.4, 0.2, 0.34, M(0x5a2020), 1.5, 1.7, -0.78, ct);
+    cyl(0.14, 0.12, 0.35, M(0xe8e0d0), -2.4, 1.775, -0.84, ct, 14);
+    box(1.4, 0.2, 0.28, M(0x5a2020), 1.5, 1.7, -0.84, ct);
     // thảm phòng khách
     const rug = plane(22, 6, new THREE.MeshStandardMaterial({ map: tex.rug, roughness: 1 }), 130, 0.02, -0.4); rug.rotation.x = -Math.PI / 2;
     // lò sưởi
@@ -753,7 +753,7 @@
     lights.moon.shadow.mapSize.set(2048, 2048); lights.moon.shadow.bias = -0.0008; lights.moon.shadow.normalBias = 0.02;
     scene.add(lights.moon); scene.add(lights.moon.target);
     lights.night = new THREE.PointLight(0xffa860, 30, 22, 1.3); lights.night.position.set(0.6, L.U + 3.0, BACK + 1.6); scene.add(lights.night);
-    lights.candle = new THREE.PointLight(0xffb060, 4, 6, 1.5); lights.candle.position.set(76.9, 3.8, -0.7); scene.add(lights.candle);
+    lights.candle = new THREE.PointLight(0xffb060, 4, 6, 1.5); lights.candle.position.set(76.9, 3.8, -0.8); scene.add(lights.candle);
     lights.fire = new THREE.PointLight(0xff6a20, 14, 14, 1.3); lights.fire.position.set(L.fireplace.x, 1.2, BACK + 2.4); scene.add(lights.fire);
     lights.tree = [0xff5050, 0x50ff80, 0xffc850].map((c, i) => { const l = new THREE.PointLight(c, 22, 20, 1.2); l.position.set(L.tree.cx + (i - 1) * 2, 2.5 + i * 2.2, L.tree.z + 2.4); scene.add(l); return l; });
     lights.stairs = new THREE.PointLight(0x8090c0, 22, 20, 1.1); lights.stairs.position.set(48, 13, BACK + 3); scene.add(lights.stairs);
@@ -844,14 +844,17 @@
     else D.yVis += (ry - D.yVis) * Math.min(1, dt * 22);
     for (const e of S.events) if (e.type === 'land') D.land = Math.min(1, 0.4 + (e.h || 0) * 0.25);
     D.land = Math.max(0, D.land - dt * 5);
-    D.root.position.set(P.x, D.yVis, 0);
-    const targetRot = P.face > 0 ? Math.PI / 2 - 0.3 : -Math.PI / 2 + 0.3;
-    let dr = targetRot - D.rot; D.rot += dr * Math.min(1, dt * 14);
+    D.root.position.set(P.x, D.yVis, P.z);
+    // xoay người theo hướng đi: A/D sang ngang (hơi hé mặt ra camera), W quay lưng đi vào trong, S quay mặt đi ra
+    const dX = P.dirX == null ? P.face : P.dirX, dZ = P.dirZ || 0;
+    const targetRot = dZ === 0 ? (dX >= 0 ? Math.PI / 2 - 0.3 : -Math.PI / 2 + 0.3) : Math.atan2(dX, dZ);
+    let dr = targetRot - D.rot; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); D.rot += dr * Math.min(1, dt * 12);
     D.body.rotation.y = D.rot;
     D.crouch += ((P.crouch && !P.mantle ? 1 : 0) - D.crouch) * Math.min(1, dt * 14);
     const ph = P.walkPhase * Math.PI;
-    const sp = Math.min(1, Math.abs(P.vx) / C.RUN);
-    const moving = P.ground && Math.abs(P.vx) > 0.2;
+    const spd = Math.hypot(P.vx, P.vz || 0);
+    const sp = Math.min(1, spd / C.RUN);
+    const moving = P.ground && spd > 0.2;
     const swing = moving ? Math.sin(ph) * (0.35 + sp * 0.6) : 0;
     const t = now;
     // dáng đứng/đi/chạy

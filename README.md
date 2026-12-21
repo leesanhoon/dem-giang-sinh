@@ -3,7 +3,7 @@
 Game phiêu lưu rùng rợn nhẹ, 3D, camera nhìn ngang (kiểu Little Nightmares), chạy trên trình duyệt máy tính. Búp bê vải Bông phải lẻn qua chú lính Kẹp Hạt Dẻ khổng lồ để về lại đỉnh cây thông.
 
 - Chơi: https://giangsinh.tanninh.id.vn (chưa đăng)
-- Điều khiển: A/D đi · Shift chạy · Space nhảy/bám mép · C cúi/nấp/bám chặt · giữ E đẩy kéo, bấm E dùng · Esc tạm dừng · M tắt tiếng
+- Điều khiển: A/D đi · W/S quay người đi vào trong/ra ngoài · Shift chạy · Space nhảy/bám mép · C cúi/nấp/bám chặt · giữ E đẩy kéo, bấm E dùng · Esc tạm dừng · M tắt tiếng
 
 ## Cấu trúc
 - `game/config.js` số liệu cân chỉnh · `game/level.js` bản đồ · `game/sim.js` logic (không phụ thuộc three.js, chạy được trong node)

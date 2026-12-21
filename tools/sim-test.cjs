@@ -206,7 +206,8 @@ function wallCase(W) {
   const inside = () => { const hw = W.SIM.halfW(S.P) - 0.02, h = W.SIM.height(S.P) - 0.02; return L.solids.some((s) => !/slab/.test(s.tag) && S.P.x + hw > s.x0 && S.P.x - hw < s.x1 && S.P.y + h > s.y0 + 0.02 && S.P.y + 0.02 < s.y1); };
   const spots = [[17, 0], [25, 0], [5, 1], [35, 1], [66, 0], [85, 0], [74, 1], [118, 0], [110, 1], [127, 1], [150, 0]];
   for (const [x, cr] of spots) {
-    const inps = cr ? [{ left: true, crouch: true }, { right: true, crouch: true }] : [{ right: true }, { left: true }, { right: true, run: true }, { left: true, crouch: true }, { right: true, crouch: true }];
+    const inps = cr ? [{ left: true, crouch: true }, { right: true, crouch: true }, { left: true, up: true, crouch: true }, { right: true, down: true, crouch: true }]
+      : [{ right: true }, { left: true }, { right: true, run: true }, { left: true, crouch: true }, { right: true, crouch: true }, { right: true, up: true, run: true }, { left: true, down: true }];
     for (const inp of inps) {
       S.P.x = x; S.P.y = x < 44 ? L.U : 0; S.P.vx = S.P.vy = 0; S.P.ground = true; S.P.crouch = !!cr; S.phase = 'play'; S.nc.state = 'dormant';
       assert(!inside(), 'điểm thả nằm trong vật x=' + x);
@@ -216,6 +217,25 @@ function wallCase(W) {
   return R;
 }
 
+function depthCase(W) {
+  // W/S: đi vào trong / ra ngoài trong dải sâu, quay người theo hướng; không vượt dải, không đổi x
+  const R = makeRunner(W), S = R.S, L = W.LEVEL;
+  S.phase = 'play'; S.P.x = 25; S.P.y = L.U; S.nc.state = 'dormant';
+  R.run(60, { up: true });
+  const [z0, z1] = L.zBand(25);
+  assert(Math.abs(S.P.z - z0) < 0.01, 'W tới mép trong z=' + S.P.z);
+  assert(S.P.dirZ === -1 && Math.abs(S.P.x - 25) < 0.01, 'W quay vào trong, không trôi x');
+  R.run(90, { down: true });
+  assert(Math.abs(S.P.z - z1) < 0.01 && S.P.dirZ === 1, 'S tới mép ngoài z=' + S.P.z);
+  // đi chéo cả tầng trệt: z luôn trong dải
+  S.P.x = 101.8; S.P.y = 0; S.P.z = 0; S.P.ground = true;
+  let k = 0;
+  R.until(() => S.P.x > 150, () => { k++; const [a, b] = L.zBand(S.P.x); assert(S.P.z >= a - 0.08 && S.P.z <= b + 1e-6, 'z ngoài dải ' + S.P.z + ' x=' + S.P.x); S.nc.state = 'dormant'; return { right: true, crouch: true, up: (k >> 6) % 2 === 0, down: (k >> 6) % 2 === 1 }; }, 60 * 60, 'bò chéo qua gầm sofa');
+  // vào vùng cây (dải hẹp hơn) từ mép trong: trượt ra dần
+  S.P.x = 159.5; S.P.z = -0.45; R.run(60, { right: true });
+  assert(S.P.z >= L.zBand(S.P.x)[0] - 1e-6, 'không bị kẹt trong tán cây z=' + S.P.z);
+  return R;
+}
 function main() {
   let W = load(); C = W.CFG;
   console.log('— đường chuẩn');
@@ -227,6 +247,7 @@ function main() {
   W = load(); C = W.CFG; const n = noiseCase(W); console.log('— kéo hộp trên gạch làm lính nghe:', n.heard ? 'OK' : 'KHÔNG'); assert(n.heard, 'tiếng kéo');
   W = load(); C = W.CFG; stairsCase(W); console.log('— lên/xuống cầu thang không bị bay: OK');
   W = load(); C = W.CFG; wallCase(W); console.log('— không lọt vào trong vật rắn: OK');
+  W = load(); C = W.CFG; depthCase(W); console.log('— W/S vào trong/ra ngoài, quay người, không vượt dải: OK');
   if (!VERB) console.log(R.log.join('\n'));
   console.log('ALL PASS');
 }

@@ -28,7 +28,7 @@ const exe = require('child_process').execSync('ls -d ~/.cache/ms-playwright/chro
     });
     const inSolid = (x, y) => L.solids.some((s) => x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1);
     const floorOf = (x) => (x < 44 ? L.U : 0);
-    const band = () => [-0.3, 0.3]; // Bông luôn ở làn z=0, thân dày ~0.6
+    const band = (x) => { const b = L.zBand(x); return [b[0] - C.HD, b[1] + C.HD]; }; // dải sâu Bông đi được (W/S) + bề dày thân
     const tag = (o) => { const n = []; for (let q = o; q && q !== scene; q = q.parent) if (q.name) n.push(q.name); const c = new THREE.Vector3(); new THREE.Box3().setFromObject(o).getCenter(c); return (n.join('<') || o.geometry.type) + '@' + c.x.toFixed(1) + ',' + c.y.toFixed(1); };
     const T = 0.05;
     for (const { o, bb } of meshes) {
@@ -59,7 +59,7 @@ const exe = require('child_process').execSync('ls -d ~/.cache/ms-playwright/chro
     for (const s of tops) {
       const e = [];
       for (let x = s.x0 + 0.2; x <= s.x1 - 0.2; x += 0.3) {
-        const [z0, z1] = [-0.3, 0.3];
+        const [z0, z1] = L.zBand(x);
         for (const z of [z0, 0, z1]) {
           if (L.solids.some((o) => o !== s && x > o.x0 && x < o.x1 && s.y + 0.05 > o.y0 && s.y + 0.05 < o.y1)) continue; // vật khác phủ lên
           rc.set(new THREE.Vector3(x, s.y + 0.6, z), down); rc.far = 1.2;

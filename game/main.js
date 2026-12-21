@@ -178,7 +178,7 @@
   game.state = () => S;
   game.start = (cont) => begin(cont);
   game.freeze = (f) => { frozen = !!f; }; // chỉ dùng cho công cụ chụp dáng
-  game.teleport = (x, y, z) => { S.P.x = x; S.P.y = y; S.P.z = z || 0; S.P.vx = S.P.vy = 0; S.P.ground = true; GFX.snapCam(S); };
+  game.teleport = (x, y, z) => { S.P.x = x; S.P.y = y; S.P.z = z || 0; S.P.vx = S.P.vy = S.P.vz = 0; S.P.ground = true; GFX.snapCam(S); };
   game.keys = keys;
   game.pause = setPause;
 })();

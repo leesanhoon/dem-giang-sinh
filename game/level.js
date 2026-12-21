@@ -19,6 +19,9 @@
     gate: { x0: 96.8, x1: 97.2, h: 3.0 },
     start: { x: 15.2, y: U, z: 0.3 },
   };
+  // Dải sâu Bông đi được (W/S). Mọi vật cản trong level phủ kín dải này nên không đi vòng/xuyên được;
+  // đồ trang trí (chân bàn, cốc, lá cây...) phải nằm ngoài dải ±HD.
+  L.zBand = (x) => (x > 160.6 && x < 171.6 ? [-0.1, 0.45] : [-0.45, 0.45]); // cây thông: tán lá ở sau
   const S = (x0, y0, x1, y1, tag) => L.solids.push({ x0, y0, x1, y1, tag: tag || 'furn' });
   const O = (x0, x1, y, tag) => L.oneway.push({ x0, x1, y, tag: tag || '' });
 
@@ -104,7 +107,7 @@
 
   // ---- gợi ý phím: hiện cạnh Bông tới khi người chơi làm được
   L.hints = [
-    { id: 'move', x: 15.2, floor: U, r: 3.5, keys: ['A', 'D'] },
+    { id: 'move', x: 15.2, floor: U, r: 3.5, keys: ['W', 'A', 'S', 'D'] },
     { id: 'jump', x: 18.4, floor: U, r: 1.6, keys: ['Space'] },
     { id: 'push', x: 21.6, floor: U, r: 1.3, keys: ['E'], hold: true },
     { id: 'crouch', x: 32.7, floor: U, r: 1.5, keys: ['C'], hold: true },

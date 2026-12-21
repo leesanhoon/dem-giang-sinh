@@ -5,7 +5,12 @@ const out = process.argv[3] || 'evidence/pose';
 const exe = require('child_process').execSync('ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | tail -1').toString().trim();
 require('fs').mkdirSync(out, { recursive: true });
 // mỗi ca: đặt chỗ đứng rồi giữ phím trong N khung logic, chụp
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 const CASES = [
+  ['walk-in-W', 25, 'U', { up: true }, 30],
+  ['walk-out-S', 25, 'U', { down: true }, 30],
+  ['diag-WD', 25, 'U', { up: true, right: true }, 14],
+  ['diag-SA', 25, 'U', { down: true, left: true }, 14],
   ['crouch-walk', 26, 'U', { right: true, crouch: true }, 50],
   ['under-bed', 9, 'U', { left: true, crouch: true }, 40],
   ['stairs-down', 47.5, 'auto', { right: true }, 20],
@@ -23,7 +28,7 @@ const CASES = [
   p.setDefaultTimeout(120000);
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(url + '?r=' + Date.now()); await p.waitForTimeout(2500);
-  for (const [name, x, yy, inp, n, until] of CASES) {
+  for (const [name, x, yy, inp, n, until] of CASES.filter((c) => !ONLY || ONLY.test(c[0]))) {
     const info = await p.evaluate(([x, yy, inp, n, until]) => {
       const L = LEVEL;
       game.start(false);
@@ -39,10 +44,10 @@ const CASES = [
       GFX.snapCam(S);
       for (let i = 0; i < 3; i++) GFX.render(S);
       document.querySelectorAll('.ov, #hint, #intro, #pause, #title').forEach((e) => { e.hidden = true; });
-      return { x: +S.P.x.toFixed(2), y: +S.P.y.toFixed(2), ground: S.P.ground, crouch: S.P.crouch, mantle: !!S.P.mantle, push: !!S.P.push, hidden: S.P.hidden };
+      return { x: +S.P.x.toFixed(2), y: +S.P.y.toFixed(2), z: +S.P.z.toFixed(2), ground: S.P.ground, crouch: S.P.crouch, mantle: !!S.P.mantle, push: !!S.P.push, hidden: S.P.hidden };
     }, [x, yy, inp, n, until]);
     // cận cảnh quanh Bông
-    const box = await p.evaluate(() => { const S = game.state(); const a = GFX.project(S.P.x, S.P.y + 0.55, 0); return a; });
+    const box = await p.evaluate(() => { const S = game.state(); const a = GFX.project(S.P.x, S.P.y + 0.55, S.P.z); return a; });
     const w = 420, h = 300;
     await p.screenshot({ path: `${out}/${name}.png`, timeout: 120000, clip: { x: Math.max(0, Math.min(1280 - w, box.x - w / 2)), y: Math.max(0, Math.min(720 - h, box.y - h / 2)), width: w, height: h } });
     console.log(name, JSON.stringify(info));

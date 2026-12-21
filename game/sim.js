@@ -15,7 +15,7 @@
     const S = {
       phase: 'title', t: 0, frame: 0,
       P: {
-        x: L.start.x, y: L.start.y, z: L.start.z, vx: 0, vy: 0, face: 1, ground: true, crouch: false,
+        x: L.start.x, y: L.start.y, z: L.start.z, vx: 0, vy: 0, vz: 0, dirX: 1, dirZ: 0, face: 1, ground: true, crouch: false,
         run: false, mantle: null, push: null, hidden: false, dropY: null, dropT: 0, peakY: L.start.y,
         walkPhase: 0, stepAcc: 0, noiseAcc: 0, pushAcc: 0, grip: false, lastHideT: -9, airT: 0,
       },
@@ -88,7 +88,7 @@
       const ky = Math.min(1, k * 1.6), kx = Math.max(0, (k - 0.45) / 0.55);
       P.y = m.y0 + (m.y1 - m.y0) * (1 - Math.pow(1 - ky, 2));
       P.x = m.x0 + (m.x1 - m.x0) * kx;
-      if (k >= 1) { P.mantle = null; P.ground = true; P.vy = 0; P.vx = 0; P.peakY = P.y; }
+      if (k >= 1) { P.mantle = null; P.ground = true; P.vy = 0; P.vx = 0; P.vz = 0; P.peakY = P.y; }
       return;
     }
 
@@ -120,15 +120,24 @@
     }
 
     let ax = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
-    P.run = !!inp.run && !P.crouch && !P.push && ax !== 0;
+    let az = P.push ? 0 : (inp.down ? 1 : 0) - (inp.up ? 1 : 0); // W = vào trong (z âm), S = ra ngoài
+    P.run = !!inp.run && !P.crouch && !P.push && (ax !== 0 || az !== 0);
     const maxV = P.push ? C.PUSH : P.crouch ? C.CROUCH : P.run ? C.RUN : C.WALK;
     const acc = P.ground ? 38 : 16;
-    const target = ax * maxV;
+    const diag = ax !== 0 && az !== 0 ? Math.SQRT1_2 : 1;
+    const target = ax * maxV * diag;
     P.vx += Math.max(-acc * dt, Math.min(acc * dt, target - P.vx));
+    P.vz += Math.max(-acc * dt, Math.min(acc * dt, az * maxV * diag - P.vz));
     if (ax !== 0 && !P.push) P.face = ax;
+    if ((ax !== 0 || az !== 0) && !P.push) { P.dirX = ax; P.dirZ = az; }
+    if (P.push) { P.dirX = -P.push.side; P.dirZ = 0; }
 
-    // Bông luôn đi trên một làn (z = 0): va chạm chỉ tính trái/phải + trên/dưới nên hình phải khớp làn này
-    P.z = 0;
+    // ---- đi vào trong / ra ngoài. Vật cản phủ kín cả dải sâu nên va chạm vẫn chỉ cần trái/phải + trên/dưới.
+    const [zmin, zmax] = L.zBand(P.x);
+    let nz = P.z + P.vz * dt;
+    if (nz > zmax) { nz = zmax; if (P.vz > 0) P.vz = 0; }
+    if (nz < zmin) { nz = P.z < zmin ? Math.min(zmin, P.z + 4 * dt) : zmin; if (P.vz < 0) P.vz = 0; } // vào vùng hẹp: trượt dần ra
+    P.z = nz;
 
     // nhảy
     if (inp.jumpPressed && P.ground && !P.push) {
@@ -234,9 +243,10 @@
     if (!P.ground) P.airT += dt; else P.airT = 0;
 
     // bước chân + tiếng động khi chạy
-    if (P.ground && Math.abs(P.vx) > 0.3) {
-      P.walkPhase += Math.abs(P.vx) * dt * 2.4;
-      P.stepAcc += Math.abs(P.vx) * dt;
+    const spd = Math.hypot(P.vx, P.vz);
+    if (P.ground && spd > 0.3) {
+      P.walkPhase += spd * dt * 2.4;
+      P.stepAcc += spd * dt;
       const stride = P.run ? 0.9 : P.crouch ? 0.55 : 0.7;
       if (P.stepAcc > stride) {
         P.stepAcc = 0;
@@ -273,7 +283,8 @@
   function startMantle(S, x1, y1) {
     const P = S.P;
     P.mantle = { t: 0, x0: P.x, y0: P.y, x1, y1 };
-    P.vx = 0; P.vy = 0; P.crouch = false; P.ground = false;
+    P.vx = 0; P.vy = 0; P.vz = 0; P.crouch = false; P.ground = false;
+    P.dirX = x1 > P.x ? 1 : x1 < P.x ? -1 : P.dirX; P.dirZ = 0;
     ev(S, 'mantle');
   }
 
@@ -448,7 +459,7 @@
   function restore(S) {
     const s = JSON.parse(JSON.stringify(S.snap));
     Object.assign(S, s);
-    S.P.vx = 0; S.P.vy = 0; S.P.mantle = null; S.P.push = null; S.P.crouch = false; S.P.hidden = false; S.P.dropY = null;
+    S.P.vx = 0; S.P.vy = 0; S.P.vz = 0; S.P.mantle = null; S.P.push = null; S.P.crouch = false; S.P.hidden = false; S.P.dropY = null;
     const N = S.nc;
     N.meter = 0; N.reach = 0; N.lostT = 0;
     if (S.tree) { N.state = 'tree'; N.x = 152; N.face = 1; N.faceV = 1; N.zone = 'living'; }
