@@ -785,6 +785,7 @@
     G.dbg = { scene, doll, nc, cam };
     G.resize();
     window.addEventListener('resize', G.resize);
+    G.pace = PACE({ get: () => R.getPixelRatio(), set: (k) => { R.setPixelRatio(k); G.resize(); } });
     camS.x = L.start.x; camS.y = L.U + 2.6;
   };
   G.resize = function () {

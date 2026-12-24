@@ -151,7 +151,8 @@
   refreshTitle(); syncMute();
   let acc = 0, last = performance.now();
   function frame(now) {
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const real = (now - last) / 1000, dt = Math.min(0.1, real); last = now;
+    if (GFX.pace && !frozen) GFX.pace.tick(document.hidden ? 1 : real);
     if (frozen) { requestAnimationFrame(frame); return; }
     if (started && !paused) {
       acc += dt;
